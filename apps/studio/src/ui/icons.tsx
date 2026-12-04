@@ -25,9 +25,11 @@ export const BLOCK_TINT: Record<string, string> = { element: "#0A84FF", layout: 
 export function BlockIcon({ type, size = 18 }: { type: string; size?: number }) {
   const I = BLOCK_ICONS[type] ?? Box;
   const cat = type.split(".")[0]!;
+  // Category carries meaning (where a layer came from), so it stays readable: a soft tinted chip with a
+  // tinted-ink glyph, muted enough to sit quietly in a dense list. Colors live in polish.css (data-cat rules).
   return (
-    <span className="block-icon" style={{ background: BLOCK_TINT[cat] ?? "#8E8E93", width: size + 12, height: size + 12, borderRadius: (size + 12) * 0.28 }}>
-      <I size={size} strokeWidth={2.2} color="#fff" />
+    <span className="block-icon" data-cat={cat} style={{ width: size + 12, height: size + 12, borderRadius: Math.round((size + 12) * 0.28) }}>
+      <I size={size} strokeWidth={2.2} />
     </span>
   );
 }

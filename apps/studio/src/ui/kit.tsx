@@ -83,9 +83,9 @@ export function Select({ value, options, onChange, ariaLabel }: { value: string;
   );
 }
 
-export function Button({ children, onClick, kind = "filled", size = "md", disabled, icon, title, wide }: { children?: ReactNode; onClick?: () => void; kind?: "filled" | "tinted" | "plain" | "gray" | "danger"; size?: "sm" | "md" | "lg"; disabled?: boolean; icon?: ReactNode; title?: string; wide?: boolean }) {
+export function Button({ children, onClick, kind = "filled", size = "md", disabled, icon, title, wide, className }: { children?: ReactNode; onClick?: () => void; kind?: "filled" | "tinted" | "plain" | "gray" | "danger"; size?: "sm" | "md" | "lg"; disabled?: boolean; icon?: ReactNode; title?: string; wide?: boolean; className?: string }) {
   return (
-    <button type="button" title={title} disabled={disabled} className={`btn-ui btn-ui--${kind} btn-ui--${size}${wide ? " btn-ui--wide" : ""}`} onClick={onClick}>
+    <button type="button" title={title} disabled={disabled} className={`btn-ui btn-ui--${kind} btn-ui--${size}${wide ? " btn-ui--wide" : ""}${className ? ` ${className}` : ""}`} onClick={onClick}>
       {icon}{children && <span>{children}</span>}
     </button>
   );

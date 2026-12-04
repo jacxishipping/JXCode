@@ -321,7 +321,7 @@ function SlotInspector({ node, project }: { node: Node; project: Project }) {
   return (
     <div className="inspector">
       <header className="insp-head">
-        <span className="block-icon" style={{ background: "#5E5CE6", width: 32, height: 32, borderRadius: 9 }}><ComponentIcon size={18} strokeWidth={2.4} color="#fff" /></span>
+        <span className="block-icon" data-cat="component" style={{ width: 32, height: 32, borderRadius: 9 }}><ComponentIcon size={18} strokeWidth={2.4} /></span>
         <div className="insp-head__text">
           <input className="insp-name" readOnly aria-label="Slot" value={`Slot: ${prop?.label ?? String(node.props.slot)}`} />
           <p>Part of {def?.name ?? "a component"}. Drop layers here; they replace its default content.</p>
@@ -1017,7 +1017,7 @@ function InstanceInspector({ node, project }: { node: Node; project: Project }) 
   return (
     <div className="inspector">
       <header className="insp-head">
-        <span className="block-icon" style={{ background: "#5E5CE6", width: 32, height: 32, borderRadius: 9 }}><ComponentIcon size={18} strokeWidth={2.4} color="#fff" /></span>
+        <span className="block-icon" data-cat="component" style={{ width: 32, height: 32, borderRadius: 9 }}><ComponentIcon size={18} strokeWidth={2.4} /></span>
         <div className="insp-head__text">
           <input className="insp-name" aria-label="Layer name" value={node.name ?? def.name} onChange={(e) => st.rename(node.id, e.target.value === def.name ? "" : e.target.value)} />
           <p>Instance of {def.name} · used {count}×</p>
@@ -1123,7 +1123,7 @@ function ComponentSettings({ def, project }: { def: ComponentDef; project: Proje
   return (
     <div className="inspector">
       <header className="insp-head">
-        <span className="block-icon" style={{ background: "#5E5CE6", width: 32, height: 32, borderRadius: 9 }}><ComponentIcon size={18} strokeWidth={2.4} color="#fff" /></span>
+        <span className="block-icon" data-cat="component" style={{ width: 32, height: 32, borderRadius: 9 }}><ComponentIcon size={18} strokeWidth={2.4} /></span>
         <div className="insp-head__text">
           <input className="insp-name" aria-label="Component name" value={def.name} onChange={(e) => commit((p) => renameComponent(p, def.id, e.target.value), { coalesce: `cname:${def.id}` })} />
           <p>Component · used {count}× · edits update every instance</p>
