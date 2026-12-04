@@ -1,0 +1,22 @@
+[Unit]
+Description=Wren Connect (MCP relay, one-click sign-in, Wren Hosting)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wren
+Group=wren
+WorkingDirectory=/opt/wren-connect
+ExecStart=/usr/bin/node /opt/wren-connect/wren-connect.mjs
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/wren-connect
+PrivateTmp=true
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

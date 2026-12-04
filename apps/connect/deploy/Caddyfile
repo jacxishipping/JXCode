@@ -1,0 +1,8 @@
+# Automatic HTTPS in front of Wren Connect. Set WREN_DOMAIN (docker compose does) or replace it with your domain.
+{$WREN_DOMAIN} {
+	encode gzip
+	reverse_proxy {$WREN_UPSTREAM:127.0.0.1:8787} {
+		# MCP + the studio relay are streams: pass every event straight through
+		flush_interval -1
+	}
+}

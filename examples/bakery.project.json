@@ -1,0 +1,817 @@
+{
+  "id": "prj_crumb",
+  "name": "Crumb & Co Bakery",
+  "schemaVersion": "0.1",
+  "targets": {
+    "language": "typescript",
+    "framework": "react",
+    "mobile": null
+  },
+  "theme": {
+    "id": "theme_clean",
+    "name": "Warm matte",
+    "colors": {
+      "primary": "#7A4E2D",
+      "onPrimary": "#FFFFFF",
+      "secondary": "#E9D8C4",
+      "background": "#FBF7F2",
+      "surface": "#FFFFFF",
+      "text": "#2A211C",
+      "muted": "#7A6E66",
+      "border": "#E8DED3",
+      "accent": "#C2563A"
+    },
+    "typography": {
+      "fontFamily": "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
+      "headingFamily": "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
+      "scale": {
+        "xs": 12,
+        "sm": 14,
+        "md": 16,
+        "lg": 20,
+        "xl": 28,
+        "xxl": 40,
+        "display": 56
+      }
+    },
+    "spacing": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "radius": {
+      "none": 0,
+      "sm": 4,
+      "md": 8,
+      "lg": 16,
+      "full": 9999
+    },
+    "shadows": {
+      "none": "none",
+      "sm": "0 1px 2px rgba(0,0,0,0.06)",
+      "md": "0 4px 12px rgba(0,0,0,0.08)",
+      "lg": "0 12px 32px rgba(0,0,0,0.12)"
+    }
+  },
+  "pages": [
+    {
+      "id": "pg_mvyzbi2q2pgcx",
+      "name": "Home",
+      "route": "/",
+      "root": {
+        "id": "stack_mvyzbi2q3bm55",
+        "type": "layout.stack",
+        "props": {},
+        "style": {
+          "direction": "column",
+          "gap": 0
+        },
+        "children": [
+          {
+            "id": "navbar_mvyzbi2rc6yba",
+            "type": "block.navbar",
+            "props": {
+              "brand": "Crumb & Co",
+              "links": [
+                {
+                  "label": "Menu",
+                  "to": "/menu"
+                },
+                {
+                  "label": "Subscribe",
+                  "to": "/subscribe"
+                },
+                {
+                  "label": "Contact",
+                  "to": "/contact"
+                }
+              ],
+              "showCart": true,
+              "cartTo": "/cart",
+              "cartCount": 0
+            },
+            "bind": {
+              "cartCount": "state.cartCount"
+            }
+          },
+          {
+            "id": "hero_mvyzbi2rdij2y",
+            "type": "block.hero",
+            "props": {
+              "title": "Bread worth waking up for.",
+              "subtitle": "Small-batch sourdough, laminated pastries and seasonal bakes. Order by 9pm, pick up warm at 7am.",
+              "ctaLabel": "See the menu",
+              "align": "split",
+              "eyebrow": "Fresh every morning",
+              "ctaAction": "goMenu",
+              "image": "https://picsum.photos/seed/bakery/1200/900"
+            }
+          },
+          {
+            "id": "features_mvyzbi2reh3km",
+            "type": "block.features",
+            "props": {
+              "title": "Why people line up",
+              "items": [
+                {
+                  "icon": "🌾",
+                  "title": "Stone-milled flour",
+                  "text": "Heritage grains milled weekly, never bleached."
+                },
+                {
+                  "icon": "⏱️",
+                  "title": "Slow fermented",
+                  "text": "48 hours of patience for flavor and easy digestion."
+                },
+                {
+                  "icon": "🚲",
+                  "title": "Local delivery",
+                  "text": "Bike couriers within 5 km, before breakfast."
+                }
+              ],
+              "columns": 3
+            }
+          },
+          {
+            "id": "productGrid_mvyzbi2rfixhj",
+            "type": "block.productGrid",
+            "props": {
+              "title": "Today's favourites",
+              "currency": "₹",
+              "onAdd": "addToCart"
+            },
+            "bind": {
+              "items": "data.products"
+            }
+          },
+          {
+            "id": "testimonials_mvyzbi2rg5f8h",
+            "type": "block.testimonials",
+            "props": {
+              "title": "What people say",
+              "items": [
+                {
+                  "quote": "The croissant ruined every other croissant for me.",
+                  "name": "Aarav M.",
+                  "role": "Regular since 2023"
+                },
+                {
+                  "quote": "Subscription bread on my doorstep is peak adulthood.",
+                  "name": "Neha K.",
+                  "role": "Weekly subscriber"
+                },
+                {
+                  "quote": "Cardamom buns. That's the review.",
+                  "name": "Rohan S.",
+                  "role": "Food blogger"
+                }
+              ]
+            }
+          },
+          {
+            "id": "cta_mvyzbi2rhomsn",
+            "type": "block.cta",
+            "props": {
+              "title": "Bread on autopilot",
+              "buttonLabel": "Pick a plan",
+              "text": "Get a fresh loaf every week. Pause anytime.",
+              "onClick": "choosePlan"
+            }
+          },
+          {
+            "id": "footer_mvyzbi2ri3rzo",
+            "type": "block.footer",
+            "props": {
+              "brand": "Crumb & Co",
+              "text": "Baked before sunrise in Ahmedabad.",
+              "links": [
+                {
+                  "label": "Menu",
+                  "to": "/menu"
+                },
+                {
+                  "label": "Subscribe",
+                  "to": "/subscribe"
+                },
+                {
+                  "label": "Contact",
+                  "to": "/contact"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "meta": {
+        "title": "Crumb & Co Bakery",
+        "description": "Small-batch bakery in Ahmedabad."
+      }
+    },
+    {
+      "id": "pg_mvyzbi2q4ejte",
+      "name": "Menu",
+      "route": "/menu",
+      "root": {
+        "id": "stack_mvyzbi2q54o9c",
+        "type": "layout.stack",
+        "props": {},
+        "style": {
+          "direction": "column",
+          "gap": 0
+        },
+        "children": [
+          {
+            "id": "navbar_mvyzbi2slzoue",
+            "type": "block.navbar",
+            "props": {
+              "brand": "Crumb & Co",
+              "links": [
+                {
+                  "label": "Menu",
+                  "to": "/menu"
+                },
+                {
+                  "label": "Subscribe",
+                  "to": "/subscribe"
+                },
+                {
+                  "label": "Contact",
+                  "to": "/contact"
+                }
+              ],
+              "showCart": true,
+              "cartTo": "/cart",
+              "cartCount": 0
+            },
+            "bind": {
+              "cartCount": "state.cartCount"
+            }
+          },
+          {
+            "id": "section_mvyzbi2sj26e4",
+            "type": "layout.section",
+            "props": {},
+            "style": {
+              "paddingY": "space.8",
+              "paddingX": "space.5"
+            },
+            "children": [
+              {
+                "id": "container_mvyzbi2sksckp",
+                "type": "layout.container",
+                "props": {},
+                "style": {
+                  "maxWidth": 1120,
+                  "width": "100%",
+                  "gap": "space.4"
+                },
+                "children": [
+                  {
+                    "id": "badge_mvyzbi2smoo02",
+                    "type": "element.badge",
+                    "props": {
+                      "text": "Baked today"
+                    }
+                  },
+                  {
+                    "id": "heading_mvyzbi2sny4jy",
+                    "type": "element.heading",
+                    "props": {
+                      "text": "The full menu",
+                      "level": "1"
+                    }
+                  },
+                  {
+                    "id": "text_mvyzbi2to47hd",
+                    "type": "element.text",
+                    "props": {
+                      "text": "Everything below came out of the oven this morning. When it's gone, it's gone.",
+                      "size": "lg",
+                      "tone": "muted"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "productGrid_mvyzbi2tps9gf",
+            "type": "block.productGrid",
+            "props": {
+              "title": "",
+              "currency": "₹",
+              "onAdd": "addToCart"
+            },
+            "bind": {
+              "items": "data.products"
+            }
+          },
+          {
+            "id": "faq_mvyzbi2tq5ibr",
+            "type": "block.faq",
+            "props": {
+              "title": "Questions",
+              "items": [
+                {
+                  "q": "Do you have gluten-free options?",
+                  "a": "Our rye seed loaf is low-gluten. A fully gluten-free line is coming soon."
+                },
+                {
+                  "q": "What time can I pick up?",
+                  "a": "From 7am to 11am, or until we sell out."
+                },
+                {
+                  "q": "Do you deliver?",
+                  "a": "Yes, within 5 km for orders over ₹500."
+                }
+              ]
+            }
+          },
+          {
+            "id": "footer_mvyzbi2trpb7i",
+            "type": "block.footer",
+            "props": {
+              "brand": "Crumb & Co",
+              "text": "Baked before sunrise in Ahmedabad.",
+              "links": [
+                {
+                  "label": "Menu",
+                  "to": "/menu"
+                },
+                {
+                  "label": "Subscribe",
+                  "to": "/subscribe"
+                },
+                {
+                  "label": "Contact",
+                  "to": "/contact"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "meta": {
+        "title": "Menu | Crumb & Co",
+        "description": "Small-batch bakery in Ahmedabad."
+      }
+    },
+    {
+      "id": "pg_mvyzbi2r6oayi",
+      "name": "Cart",
+      "route": "/cart",
+      "root": {
+        "id": "stack_mvyzbi2r7rdbz",
+        "type": "layout.stack",
+        "props": {},
+        "style": {
+          "direction": "column",
+          "gap": 0
+        },
+        "children": [
+          {
+            "id": "navbar_mvyzbi2ts1s70",
+            "type": "block.navbar",
+            "props": {
+              "brand": "Crumb & Co",
+              "links": [
+                {
+                  "label": "Menu",
+                  "to": "/menu"
+                },
+                {
+                  "label": "Subscribe",
+                  "to": "/subscribe"
+                },
+                {
+                  "label": "Contact",
+                  "to": "/contact"
+                }
+              ],
+              "showCart": true,
+              "cartTo": "/cart",
+              "cartCount": 0
+            },
+            "bind": {
+              "cartCount": "state.cartCount"
+            }
+          },
+          {
+            "id": "cart_mvyzbi2ttln55",
+            "type": "block.cart",
+            "props": {
+              "title": "Your cart",
+              "currency": "₹",
+              "emptyText": "Your cart is empty. Go grab a croissant.",
+              "onCheckout": "checkout",
+              "onClear": "clearCart"
+            },
+            "bind": {
+              "items": "state.cart"
+            }
+          },
+          {
+            "id": "footer_mvyzbi2tusyt9",
+            "type": "block.footer",
+            "props": {
+              "brand": "Crumb & Co",
+              "text": "Baked before sunrise in Ahmedabad.",
+              "links": [
+                {
+                  "label": "Menu",
+                  "to": "/menu"
+                },
+                {
+                  "label": "Subscribe",
+                  "to": "/subscribe"
+                },
+                {
+                  "label": "Contact",
+                  "to": "/contact"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "meta": {
+        "title": "Cart | Crumb & Co",
+        "description": "Small-batch bakery in Ahmedabad."
+      }
+    },
+    {
+      "id": "pg_mvyzbi2r8zk3n",
+      "name": "Subscribe",
+      "route": "/subscribe",
+      "root": {
+        "id": "stack_mvyzbi2r90558",
+        "type": "layout.stack",
+        "props": {},
+        "style": {
+          "direction": "column",
+          "gap": 0
+        },
+        "children": [
+          {
+            "id": "navbar_mvyzbi2uv7d8s",
+            "type": "block.navbar",
+            "props": {
+              "brand": "Crumb & Co",
+              "links": [
+                {
+                  "label": "Menu",
+                  "to": "/menu"
+                },
+                {
+                  "label": "Subscribe",
+                  "to": "/subscribe"
+                },
+                {
+                  "label": "Contact",
+                  "to": "/contact"
+                }
+              ],
+              "showCart": true,
+              "cartTo": "/cart",
+              "cartCount": 0
+            },
+            "bind": {
+              "cartCount": "state.cartCount"
+            }
+          },
+          {
+            "id": "pricing_mvyzbi2uwm799",
+            "type": "block.pricing",
+            "props": {
+              "title": "Bread subscriptions",
+              "plans": [
+                {
+                  "name": "Weekly Loaf",
+                  "price": "₹399",
+                  "period": "/week",
+                  "features": "1 sourdough loaf\nFree delivery\nPause anytime"
+                },
+                {
+                  "name": "Breakfast Club",
+                  "price": "₹899",
+                  "period": "/week",
+                  "features": "1 loaf + 4 pastries\nFree delivery\nMember-only bakes",
+                  "highlighted": true
+                },
+                {
+                  "name": "Office Box",
+                  "price": "₹2,499",
+                  "period": "/week",
+                  "features": "20 pastries\nMonday delivery\nInvoice billing"
+                }
+              ],
+              "onSelect": "choosePlan"
+            }
+          },
+          {
+            "id": "footer_mvyzbi2ux571d",
+            "type": "block.footer",
+            "props": {
+              "brand": "Crumb & Co",
+              "text": "Baked before sunrise in Ahmedabad.",
+              "links": [
+                {
+                  "label": "Menu",
+                  "to": "/menu"
+                },
+                {
+                  "label": "Subscribe",
+                  "to": "/subscribe"
+                },
+                {
+                  "label": "Contact",
+                  "to": "/contact"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "meta": {
+        "title": "Subscribe | Crumb & Co",
+        "description": "Small-batch bakery in Ahmedabad."
+      }
+    },
+    {
+      "id": "pg_mvyzbi2ra5tm8",
+      "name": "Contact",
+      "route": "/contact",
+      "root": {
+        "id": "stack_mvyzbi2rbooxl",
+        "type": "layout.stack",
+        "props": {},
+        "style": {
+          "direction": "column",
+          "gap": 0
+        },
+        "children": [
+          {
+            "id": "navbar_mvyzbi2uyewwg",
+            "type": "block.navbar",
+            "props": {
+              "brand": "Crumb & Co",
+              "links": [
+                {
+                  "label": "Menu",
+                  "to": "/menu"
+                },
+                {
+                  "label": "Subscribe",
+                  "to": "/subscribe"
+                },
+                {
+                  "label": "Contact",
+                  "to": "/contact"
+                }
+              ],
+              "showCart": true,
+              "cartTo": "/cart",
+              "cartCount": 0
+            },
+            "bind": {
+              "cartCount": "state.cartCount"
+            }
+          },
+          {
+            "id": "contactForm_mvyzbi2uzk6qk",
+            "type": "block.contactForm",
+            "props": {
+              "title": "Say hello",
+              "submitLabel": "Send message",
+              "successText": "Thanks! We'll get back to you within a day.",
+              "onSubmit": "sendContact"
+            }
+          },
+          {
+            "id": "footer_mvyzbi2u1067wf",
+            "type": "block.footer",
+            "props": {
+              "brand": "Crumb & Co",
+              "text": "Baked before sunrise in Ahmedabad.",
+              "links": [
+                {
+                  "label": "Menu",
+                  "to": "/menu"
+                },
+                {
+                  "label": "Subscribe",
+                  "to": "/subscribe"
+                },
+                {
+                  "label": "Contact",
+                  "to": "/contact"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "meta": {
+        "title": "Contact | Crumb & Co",
+        "description": "Small-batch bakery in Ahmedabad."
+      }
+    }
+  ],
+  "data": {
+    "collections": [
+      {
+        "id": "products",
+        "name": "Products",
+        "fields": [
+          {
+            "key": "name",
+            "label": "Name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "description",
+            "label": "Description",
+            "type": "longText"
+          },
+          {
+            "key": "price",
+            "label": "Price",
+            "type": "currency",
+            "required": true
+          },
+          {
+            "key": "image",
+            "label": "Image",
+            "type": "image"
+          }
+        ],
+        "seed": [
+          {
+            "id": "p1",
+            "name": "Sourdough Loaf",
+            "description": "48-hour ferment, crackly crust.",
+            "price": 8.5,
+            "image": "https://picsum.photos/seed/sourdough/800/600"
+          },
+          {
+            "id": "p2",
+            "name": "Butter Croissant",
+            "description": "Laminated with French butter, 27 layers.",
+            "price": 4.25,
+            "image": "https://picsum.photos/seed/croissant/800/600"
+          },
+          {
+            "id": "p3",
+            "name": "Cardamom Bun",
+            "description": "Swedish style, twisted and glazed.",
+            "price": 4.75,
+            "image": "https://picsum.photos/seed/cardamom/800/600"
+          },
+          {
+            "id": "p4",
+            "name": "Rye Seed Bread",
+            "description": "Dense, nutty, keeps for a week.",
+            "price": 9,
+            "image": "https://picsum.photos/seed/rye/800/600"
+          },
+          {
+            "id": "p5",
+            "name": "Pain au Chocolat",
+            "description": "Two batons of dark chocolate.",
+            "price": 4.95,
+            "image": "https://picsum.photos/seed/chocolat/800/600"
+          },
+          {
+            "id": "p6",
+            "name": "Olive Focaccia",
+            "description": "Rosemary, Kalamata olives, sea salt.",
+            "price": 7.5,
+            "image": "https://picsum.photos/seed/focaccia/800/600"
+          }
+        ]
+      }
+    ]
+  },
+  "logic": {
+    "state": [
+      {
+        "key": "cart",
+        "type": "list",
+        "initial": []
+      },
+      {
+        "key": "cartCount",
+        "type": "number",
+        "initial": 0
+      }
+    ],
+    "actions": [
+      {
+        "id": "goMenu",
+        "name": "Go to menu",
+        "steps": [
+          {
+            "kind": "navigate",
+            "to": "/menu"
+          }
+        ]
+      },
+      {
+        "id": "addToCart",
+        "name": "Add to cart",
+        "steps": [
+          {
+            "kind": "appendItem",
+            "key": "cart",
+            "from": "event"
+          },
+          {
+            "kind": "increment",
+            "key": "cartCount"
+          },
+          {
+            "kind": "showToast",
+            "message": "Added to cart"
+          }
+        ]
+      },
+      {
+        "id": "clearCart",
+        "name": "Clear cart",
+        "steps": [
+          {
+            "kind": "clearState",
+            "key": "cart"
+          },
+          {
+            "kind": "setState",
+            "key": "cartCount",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "checkout",
+        "name": "Checkout",
+        "steps": [
+          {
+            "kind": "showToast",
+            "message": "Order placed! See you soon."
+          },
+          {
+            "kind": "clearState",
+            "key": "cart"
+          },
+          {
+            "kind": "setState",
+            "key": "cartCount",
+            "value": 0
+          },
+          {
+            "kind": "navigate",
+            "to": "/"
+          }
+        ]
+      },
+      {
+        "id": "choosePlan",
+        "name": "Choose plan",
+        "steps": [
+          {
+            "kind": "showToast",
+            "message": "Nice pick! Tell us where to deliver."
+          },
+          {
+            "kind": "navigate",
+            "to": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "sendContact",
+        "name": "Send contact form",
+        "steps": [
+          {
+            "kind": "submitForm"
+          },
+          {
+            "kind": "showToast",
+            "message": "Message sent"
+          }
+        ]
+      }
+    ]
+  },
+  "integrations": [],
+  "customCode": [],
+  "version": 30
+}

@@ -1,0 +1,156 @@
+// v0.7b studio flow: Users workspace (OAuth-first providers, fallbacks, roles, page access, backend, test accounts),
+// Viewing-as on the canvas, sign-in blocks, member rules, gated preview with the demo chooser, sign-in steps, form emails + outbox, export.
+import { createRequire } from "node:module";
+import http from "node:http";
+import { readFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+const require = createRequire("/opt/sd-artifact/node_modules/");
+const { chromium } = require("playwright");
+const html = readFileSync(process.argv[2]);
+const shots = process.argv[3]; mkdirSync(shots, { recursive: true });
+const server = http.createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(html); }).listen(4190);
+const browser = await chromium.launch({ executablePath: "/ms-playwright/chromium-1208/chrome-linux64/chrome" });
+const results = []; const check = (n, ok, d = "") => { results.push(!!ok); console.log(`${ok ? "PASS" : "FAIL"} ${n}${d ? " :: " + d : ""}`); };
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await ctx.newPage(); page.setDefaultTimeout(8000);
+const errors = []; page.on("pageerror", (e) => errors.push(e.message));
+await ctx.route(/picsum|wren\.osian\.tech\/starter/, (r) => r.fulfill({ contentType: "image/svg+xml", body: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="#9DB4C0"/></svg>` }));
+await page.goto("http://localhost:4190/"); await page.waitForTimeout(300);
+await page.click(".tpl--blank"); await page.waitForTimeout(800);
+const f = page.frameLocator("iframe[title=Canvas]");
+const ws = async (name) => { await page.click(`.topbar__center .seg__opt[title=${name}]`); await page.waitForTimeout(400); };
+const pagePick = async (label) => { await page.selectOption("select[aria-label=Page]", { label }); await page.waitForTimeout(500); };
+const mode = async (m) => { await page.click(`.topbar__right .seg__opt[title^=${m}]`); await page.waitForTimeout(700); };
+const viewAs = async (label) => { await page.selectOption(".auth-bar select[aria-label='Preview as']", label ? { label } : ""); await page.waitForTimeout(500); };
+
+// ---------- Users workspace ----------
+await ws("Users");
+check("Users starts off with an explainer", await page.isVisible("text=Let people sign in"));
+await page.click("button:has-text('Turn on sign-in')"); await page.waitForTimeout(500);
+check("turning on adds Sign in, Reset password + Account", (await page.locator(".access-row").count()) === 4, String(await page.locator(".access-row").count()));
+check("OAuth first: 3 providers on by default", (await page.locator(".prov.is-on").count()) === 3);
+await page.click(".prov:has-text('Discord') .switch"); await page.waitForTimeout(200);
+check("switch Discord on", (await page.locator(".prov.is-on").count()) === 4);
+await page.click("button[role=switch][aria-label='Email + password']"); await page.waitForTimeout(200);
+check("password fallback on", (await page.getAttribute("button[role=switch][aria-label='Email + password']", "aria-checked")) === "true");
+await page.fill("input[aria-label='New role name']", "Editor"); await page.click(".add-row:has(input[aria-label='New role name']) button:has-text('Add')"); await page.waitForTimeout(250);
+check("role added as a slug", (await page.locator("input[aria-label='Role editor']").count()) === 1);
+await page.click(".access-row:has-text('Account') .chip:text-is('admin')"); await page.waitForTimeout(250);
+check("Account limited to admin", (await page.locator(".access-row:has-text('Account') .chip.is-on").allTextContents()).join(",") === "admin");
+await page.click("button:has-text('Add test account')"); await page.waitForTimeout(250);
+check("third test account", (await page.locator(".tuser").count()) === 3);
+await page.click(".seg__opt:has-text('Firebase')"); await page.waitForTimeout(250);
+check("Firebase: Microsoft switched off + blocked", (await page.locator(".prov.is-blocked:has-text('Microsoft')").count()) === 1 && (await page.locator(".prov:has-text('Microsoft') .switch").isDisabled()) && !(await page.evaluate(() => window.__nbStudio.getState().project.auth.providers.includes("microsoft"))));
+check("Firebase: no email codes, OIDC flag on Discord", (await page.isVisible(".row:has-text('Email code') .pill:has-text('Not on Firebase')")) && (await page.isVisible(".prov:has-text('Discord') .pill:has-text('OIDC')")));
+await page.click(".seg__opt:has-text('Supabase')"); await page.waitForTimeout(250);
+check("backend not connected yet → demo note", await page.isVisible("text=Not connected yet"));
+await page.screenshot({ path: join(shots, "v07b-01-users.png"), fullPage: false });
+await page.locator(".wscroll").evaluate((el) => el.scrollTo(0, 99999)); await page.waitForTimeout(200);
+await page.screenshot({ path: join(shots, "v07b-02-users-bottom.png") });
+
+// ---------- Design: Viewing as + blocks ----------
+await ws("Design");
+check("Viewing as bar on the stage", (await page.locator(".auth-bar select[aria-label='Preview as'] option").count()) === 4);
+await pagePick("Sign in");
+check("sign-in block on the canvas: 3 OAuth buttons (Microsoft stayed off after trying Firebase)", (await f.locator(".auth-btn").count()) === 3);
+check("fallback tabs on the canvas", (await f.locator(".auth__method").allTextContents()).join(",") === "Password,Email link");
+await page.screenshot({ path: join(shots, "v07b-03-canvas-signin.png") });
+await pagePick("Home");
+await page.click(".sidebar--left .seg__opt:has-text('Elements')"); await page.waitForTimeout(250);
+check("Users group in the library", (await page.locator(".lib-group:has(.lib-group__title:text-is('Users')) .lib-tile").count()) === 4);
+await page.click(".lib-tile[data-type='element.userMenu']"); await page.waitForTimeout(400);
+check("user menu signed out → Sign in button", await f.locator(".user-menu__signin").isVisible());
+await viewAs("Ada Lovelace · admin");
+check("Viewing as Ada → avatar initials", ((await f.locator(".user-menu .auth-avatar").textContent()) ?? "").trim() === "AL");
+await page.click(".lib-tile[data-type='element.text']"); await page.waitForTimeout(400);
+await page.click("section.group:has(.group__title:text-is('Show when')) .rules__add"); await page.waitForTimeout(200);
+const srcOpts = await page.locator(".rule select[aria-label='Rule source'] option").allTextContents();
+check("member rule sources", ["Member · is signed in", "Member · role"].every((x) => srcOpts.includes(x)), srcOpts.join(" | "));
+await page.locator(".rule select[aria-label='Rule source']").first().selectOption("user.role"); await page.waitForTimeout(200);
+const roleVals = await page.locator(".rule select[aria-label='Rule value'] option").allTextContents();
+check("role values come from Users", roleVals.join(",") === "member,admin,editor", roleVals.join(","));
+await page.locator(".rule select[aria-label='Rule value']").first().selectOption("admin"); await page.waitForTimeout(200);
+await page.fill(".sidebar--right textarea[aria-label='Text']", "Admin-only note"); await page.waitForTimeout(300);
+check("the rule's layer still shows while editing", await f.locator("text=Admin-only note").isVisible());
+
+// ---------- form emails ----------
+await page.click(".sidebar--left .seg__opt:has-text('Sections')"); await page.waitForTimeout(250);
+await page.click(".cat-chip:has-text('Forms')"); await page.waitForTimeout(200);
+await page.click(".sec-card[data-preset='form-contact']"); await page.waitForTimeout(700);
+await f.locator(".l-form .field:has-text('Message')").first().click(); await page.waitForTimeout(300);
+await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+check("form inspector has an Emails group", await page.isVisible("section.group:has(.group__title:text-is('Emails'))"));
+const emails = page.locator("section.group:has(.group__title:text-is('Emails'))");
+check("emails footer asks for a sender", await emails.locator("text=Pick how emails are sent").isVisible());
+await emails.locator("input").first().fill("owner@studio.example"); await page.waitForTimeout(200);
+await emails.locator("button[role=switch]").first().click(); await page.waitForTimeout(250);
+check("auto-reply options appear", await emails.locator("text=Auto-reply subject").isVisible());
+await page.screenshot({ path: join(shots, "v07b-04-form-emails.png") });
+await page.click("button[title='Project settings']"); await page.waitForTimeout(400);
+check("Email settings: OAuth first", (await page.locator("select[aria-label='Email provider'] option").first().textContent()) === "Gmail / Google Workspace");
+await page.fill("input[aria-label='From address']", "hello@studio.example"); await page.waitForTimeout(200);
+await page.click(".sheet .sheet__close"); await page.waitForTimeout(500);
+check("footer now names the sender", await emails.locator("text=Sent with Gmail / Google Workspace (OAuth) from hello@studio.example").isVisible());
+
+// ---------- preview: gating + demo chooser + emails ----------
+await viewAs("");
+await pagePick("Account");
+await mode("Preview");
+check("gated page → sign-in in Preview", await f.locator(".auth__providers").isVisible());
+await f.locator(".auth-btn--google").click(); await page.waitForTimeout(300);
+check("demo chooser lists test accounts", (await f.locator(".auth-demo__user").count()) === 3);
+await f.locator(".auth-demo__user:has-text('Alan Turing')").click(); await page.waitForTimeout(700);
+check("member hits Members only on the admin page", await f.locator(".auth-noaccess").isVisible());
+await page.screenshot({ path: join(shots, "v07b-05-members-only.png") });
+await f.locator(".auth-noaccess button:has-text('Use another account')").click(); await page.waitForTimeout(600);
+check("signing out lands on Home", await f.locator(".user-menu__signin").isVisible());
+await mode("Edit");
+await viewAs("Ada Lovelace · admin");
+await pagePick("Account");
+await mode("Preview");
+check("admin opens Account", await f.locator(".auth-account__who:has-text('Ada Lovelace')").isVisible());
+await mode("Edit"); await pagePick("Home"); await mode("Preview");
+check("Show when user.role is admin (Ada)", await f.locator("text=Admin-only note").isVisible());
+await f.locator(".l-form input[name=name]").fill("Grace"); await f.locator(".l-form input[name=email]").fill("grace@example.com");
+await f.locator(".l-form select").first().selectOption({ index: 1 }).catch(() => {});
+await f.locator(".l-form textarea").first().fill("Loving the club so far!"); await page.waitForTimeout(900);
+await f.locator(".l-form button[type=submit]").click(); await page.waitForTimeout(900);
+check("Preview queues the emails", await f.locator(".toast:has-text('Preview: 2 emails queued')").isVisible());
+await mode("Edit");
+await viewAs("");
+await mode("Preview");
+check("signed out: admin note hidden", !(await f.locator("text=Admin-only note").isVisible()));
+await mode("Edit");
+await ws("Data");
+await page.click(".nav-row:has-text('Contact')"); await page.waitForTimeout(300);
+check("outbox shows notification + auto-reply", (await page.locator(".mail-row").count()) === 2 && (await page.isVisible(".mail-row:has-text('to owner@studio.example')")) && (await page.isVisible(".mail-row:has-text('to grace@example.com')")));
+await page.click(".mail-row:has-text('to owner@studio.example')"); await page.waitForTimeout(200);
+check("notification lists every answer", await page.isVisible(".mail-row__body:has-text('Message: Loving the club so far!')"));
+await page.screenshot({ path: join(shots, "v07b-06-outbox.png") });
+
+// ---------- logic: sign-in steps ----------
+await ws("Logic");
+await page.fill("input[aria-label='New action name']", "Quick sign in");
+await page.click(".wpage__list .add-row button:has-text('Add')"); await page.waitForTimeout(300);
+await page.click(".flow[data-path='r'] > .flow__add"); await page.waitForTimeout(250);
+check("Sign in + Sign out steps available", !(await page.isDisabled(".modal .step-pick:has-text('Sign in')")) && !(await page.isDisabled(".modal .step-pick:has-text('Sign out')")));
+await page.click(".modal .step-pick:has-text('Sign in')"); await page.waitForTimeout(250);
+const provOpts = await page.locator("select[aria-label='Sign-in provider'] option").allTextContents();
+check("provider picker = sign-in page + switched-on providers", provOpts.join(",") === "The sign-in page,Google,GitHub,Discord", provOpts.join(","));
+await page.locator("select[aria-label='Sign-in provider']").selectOption("github"); await page.waitForTimeout(200);
+await page.screenshot({ path: join(shots, "v07b-07-logic.png") });
+
+// ---------- export ----------
+await page.waitForTimeout(500);
+const saved = JSON.parse(await page.evaluate(() => localStorage.getItem("nb.projects.v1") || "[]"));
+const proj = saved.map((x) => x.project).find((x) => x?.auth?.enabled);
+const { compileReact } = await import("../packages/compiler-react/src/index.ts");
+const out = compileReact(proj);
+check("export: sign-in runtime + demo backend + gated Account", !!out.files["src/runtime/auth.tsx"] && /demoAdapter/.test(out.files["src/auth/backend.ts"] ?? "") && /<RequireAuth roles=\{\["admin"\]\}><AccountPage \/><\/RequireAuth>/.test(out.files["src/App.tsx"] ?? ""));
+check("export: form email function", /notify="\/api\/form-email"/.test(Object.values(out.files).join("\n")) && /"owner@studio\.example"/.test(out.files["api/_forms.ts"] ?? ""));
+check("export: GitHub sign-in step", /await auth\.signInWith\("github"\);/.test(out.files["src/logic/actions.ts"] ?? ""));
+check("no errors in the project", !out.issues.some((i) => i.level === "error"), out.issues.filter((i) => i.level === "error").map((i) => i.message).join(" | "));
+check("no runtime errors", errors.length === 0, errors.slice(0, 3).join(" | "));
+console.log(`${results.filter(Boolean).length}/${results.length} checks passed`);
+await browser.close(); server.close();
+process.exit(results.every(Boolean) ? 0 : 1);

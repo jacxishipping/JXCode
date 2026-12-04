@@ -1,0 +1,1 @@
+{ "name": "@wren/mcp", "private": true, "type": "module", "bin": { "wren-mcp": "dist/wren-mcp.mjs" }, "scripts": { "build": "node build.mjs" } }

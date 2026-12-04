@@ -1,0 +1,8 @@
+# Laptop GPUs (6-8 GB) and Windows/WSL2: no vLLM, 4-bit training with bitsandbytes.
+torch>=2.4
+transformers>=4.51
+trl>=0.19
+peft>=0.15
+datasets>=3.0
+accelerate>=1.0
+bitsandbytes>=0.45

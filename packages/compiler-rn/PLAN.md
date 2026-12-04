@@ -1,0 +1,9 @@
+# v1.1c React Native compiler: emitter plan (next session starts here)
+Layout (Expo SDK 54 + expo-router): app/_layout.tsx (useFonts(FONT_FILES), StoreProvider, Stack), app/<route>.tsx, app/blog/[slug].tsx (useLocalSearchParams, item lookup), app/+not-found.tsx;
+src/theme.ts (+ face(family, weight) → expo-google-fonts face, T drops fontWeight when a face is found), src/fonts.ts, src/files.ts (ASSETS map "/assets/x" → require, metro exts only),
+src/data/*.ts (__shared.emitCollection), src/logic/actions.ts (__shared.emitActions on a project whose unsupported steps are pre-mapped: auth/commerce/mcp/connection apiRequest → showToast, element/playAnimation → dropped; then window.open → openUrl, navigator.clipboard → expo-clipboard),
+src/runtime/{ui,blocks,video,audio,web,lottie}.tsx, icons.ts, logic.tsx (web logic.tsx cut at "triggers", minus scrollToTarget; plus RN useTriggers, dynStyle, scrollToTarget via anchors + measureLayout), forms.tsx (FormCtx + useFormValues), query.tsx (__shared.QUERY), repeat.tsx, router.ts (useRouter → navigate), store.tsx (AsyncStorage persist, __shared.stateTsType), analytics stub.
+Styles: per page build(w, h, wide) StyleSheet, wide = w >= 768; wide = desktop+tablet, phone = desktop+tablet+phone; classes merged under node style; dedupe by content; text keys split to Box text=.
+Grid: auto step-down unless responsive columns set. Instances: resolveInstance inline + bind targets + slots. Blocks: explicit prop maps (hero ctaAction→onCta, cta onClick→onPress). Fallback + MOBILE.md for sign-in, commerce, rive, locale switcher, file upload, signature, html.element.
+Fixes: Cta radius.xl → lg; remove stray export in video.tsx; Accordion open prop; RichText markdown; Box anchor + asset() for bg.
+Verify: tsc vs stub .d.ts, Chromium render via RN DOM shim (esbuild alias), unit tests, studio Export when targets.language = react-native (binaries → assets/).

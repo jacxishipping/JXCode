@@ -1,0 +1,22 @@
+{
+  "train": 14362,
+  "val": 586,
+  "test": 838,
+  "skippedLong": 14,
+  "styles": {
+    "renamed": 4047,
+    "tailwind": 4017,
+    "wren": 3866,
+    "inline": 3856
+  },
+  "sources": {
+    "section": 9786,
+    "random": 6000
+  },
+  "chars": 76757580,
+  "approxTokens": 22575759,
+  "perSection": 200,
+  "random": 6000,
+  "seed": 1,
+  "avgChars": 4862
+}

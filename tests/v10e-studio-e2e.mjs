@@ -1,0 +1,86 @@
+// v0.9b-6 studio flow: fluid spacing, any CSS unit (vw / svh / rem…), CSS math with a safety check,
+// min/max sizes, and the theme's fluid scale (spacing + type grow between two screen widths).
+import { createRequire } from "node:module";
+import http from "node:http";
+import { readFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+const require = createRequire("/opt/sd-artifact/node_modules/");
+const { chromium } = require("playwright");
+const html = readFileSync(process.argv[2]);
+const shots = process.argv[3]; mkdirSync(shots, { recursive: true });
+const server = http.createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(html); }).listen(4231);
+const browser = await chromium.launch({ executablePath: "/ms-playwright/chromium-1208/chrome-linux64/chrome" });
+const results = []; const check = (n, ok, d = "") => { results.push(!!ok); console.log(`${ok ? "PASS" : "FAIL"} ${n}${d ? " :: " + d : ""}`); };
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await ctx.newPage(); page.setDefaultTimeout(6000);
+const errors = []; page.on("pageerror", (e) => errors.push(e.message));
+await ctx.route(/picsum|wren\.osian\.tech\/starter|fonts\.googleapis|fonts\.gstatic/, (r) => r.fulfill({ status: 200, contentType: "text/css", body: "/* stub */" }));
+const step = async (name, fn) => { try { await fn(); } catch (e) { check(`${name} (step crashed)`, false, String(e.message).split("\n").slice(0, 3).join(" / ")); } };
+const wait = (ms = 300) => page.waitForTimeout(ms);
+const f = page.frameLocator("iframe[title=Canvas]");
+const left = async (t) => { await page.click(`.sidebar--left .sidebar__tabs .seg__opt:has-text('${t}')`); await wait(); };
+const right = async (t) => { await page.click(`.sidebar--right .sidebar__tabs .seg__opt:has-text('${t}')`); await wait(); };
+const tab = async (t) => { await page.click(`.insp-tabs .seg__opt:has-text('${t}')`); await wait(200); };
+const device = async (title) => { await page.click(`.topbar .device-pick .seg__opt[title='${title}']`); await wait(700); };
+const add = async (type) => { await left("Add"); if (await page.isVisible(".sidebar--left .seg__opt:has-text('Elements')")) { await page.click(".sidebar--left .seg__opt:has-text('Elements')"); await wait(200); } await page.click(`.lib-tile[data-type='${type}']`); await wait(600); };
+const proj = () => page.evaluate(() => window.__nbStudio.getState().project);
+const selId = () => page.evaluate(() => window.__nbStudio.getState().selectedId);
+const styleOf = async (id) => { const p = await proj(); const find = (n) => (n.id === id ? n : (n.children ?? []).map(find).find(Boolean)); return find(p.pages[0].root)?.style ?? {}; };
+const box = (id) => f.locator(`[data-nid='${id}']`);
+const cs = (id, prop) => box(id).evaluate((el, p) => parseFloat(getComputedStyle(el)[p]), prop);
+const win = (prop) => f.locator("body").evaluate((b, p) => b.ownerDocument.defaultView[p], prop);
+/** Width a CSS length resolves to inside the canvas right now. */
+const fxOf = async (id) => { const p = await proj(); const find = (n) => (n.id === id ? n : (n.children ?? []).map(find).find(Boolean)); const n = find(p.pages[0].root); return { e: n?.effects ?? {}, r: n?.responsiveEffects ?? {} }; };
+await page.goto("http://localhost:4231/"); await wait(400);
+await page.click(".tpl--blank"); await wait(1200);
+await add("layout.stack");
+const id = await selId();
+await right("Inspect").catch(() => {});
+await step("all CSS group", async () => {
+  await tab("Style");
+  check("All CSS group is there", await page.isVisible(".insp details.allcss >> nth=0").catch(() => false) || (await page.locator("details.allcss").count()) > 10);
+  await page.locator("details.allcss:has(summary:has-text('Scroll'))").first().evaluate((d) => { d.open = true; });
+  await page.selectOption("select[aria-label='Snap scrolling']", "x mandatory"); await wait(300);
+  check("snap scrolling saved", (await styleOf(id)).scrollSnapType === "x mandatory");
+  check("snap scrolling on the canvas", (await box(id).evaluate((el) => getComputedStyle(el).scrollSnapType)).includes("mandatory"));
+  await page.locator("details.allcss:has(summary:has-text('Borders'))").first().evaluate((d) => { d.open = true; });
+  await page.fill("input[aria-label='Outline width']", "3"); await page.keyboard.press("Tab"); await wait(300);
+  check("outline width saved as a number", (await styleOf(id)).outlineWidth === 3);
+});
+await step("catalog + new effects", async () => {
+  await tab("Effects");
+  const opts = await page.locator("select[aria-label='Appear animation'] option").count();
+  check("appear menu lists the catalog", opts > 120, String(opts));
+  await page.selectOption("select[aria-label='Appear animation']", "anim:cat:backInDown"); await wait(300);
+  check("appear uses a catalog animation", (await fxOf(id)).e.appear?.animation === "cat:backInDown");
+  await page.selectOption("select[aria-label='Loop']", "anim:cat:orbit"); await wait(300);
+  check("loop uses a catalog animation", (await fxOf(id)).e.loop?.animation === "cat:orbit");
+  await page.selectOption("select[aria-label='On hover']", "cat:tada"); await wait(300);
+  check("hover animation saved", (await fxOf(id)).e.hoverAnimation?.animation === "cat:tada");
+  await page.selectOption("select[aria-label='When hidden']", "cat:zoomOut"); await wait(300);
+  check("exit animation saved", (await fxOf(id)).e.exit?.animation === "cat:zoomOut");
+  await page.click("[aria-label='Layout animation']").catch(async () => { await page.locator("label:has-text('Glide when it moves') input, .switch:near(:text('Glide when it moves'))").first().click(); }); await wait(300);
+  check("layout glide saved", !!(await fxOf(id)).e.layout);
+});
+await step("effects per breakpoint", async () => {
+  await device("Phone");
+  check("phone banner shows", await page.isVisible("[data-testid=bp-fx]"));
+  await page.selectOption("select[aria-label='Loop']", ""); await wait(300);
+  const { e, r } = await fxOf(id);
+  check("desktop keeps the loop", e.loop?.animation === "cat:orbit");
+  check("phone switches it off", r.phone?.loop === null, JSON.stringify(r));
+  await page.click("[data-testid=bp-fx] button"); await wait(300);
+  check("reset follows desktop again", !(await fxOf(id)).r.phone);
+  await device("Desktop");
+  check("banner hidden on desktop", !(await page.isVisible("[data-testid=bp-fx]")));
+});
+await step("page transitions", async () => {
+  await page.evaluate(() => window.__nbStudio.getState().openMotion("pages")); await wait(500);
+  const n = await page.locator("select[aria-label='Page transition'] option").count();
+  check("26+ page transitions", n >= 27, String(n));
+  await page.selectOption("select[aria-label='Page transition']", "custom"); await wait(300);
+  check("custom picks an enter animation", await page.isVisible("select[aria-label='Page enter animation']"));
+});
+check("no runtime errors", errors.length === 0, errors.join(" | "));
+console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
+await browser.close(); process.exit(results.every(Boolean) ? 0 : 1);

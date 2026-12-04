@@ -1,0 +1,1 @@
+Dataset: node --experimental-strip-types scripts/ai/build-dataset.ts --out ai/kit/data --per-section 200 --random 6000, then gzip -9 each .jsonl

@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noUncheckedIndexedAccess": false, "strict": false, "noImplicitAny": false },
+  "include": ["apps/connect/src/**/*.ts"],
+  "exclude": []
+}

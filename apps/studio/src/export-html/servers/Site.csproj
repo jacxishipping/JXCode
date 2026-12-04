@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- The website Wren made, served by ASP.NET Core. Only the .NET 8 SDK: no NuGet packages. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>WrenSite</RootNamespace>
+    <!-- site/, data/ and wren-server.json are read from the project folder at run time, not compiled in. -->
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="WrenRoot" Value="$(MSBuildProjectDirectory)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,8 @@
+{
+  "appId": "tech.osian.wren",
+  "appName": "JXCode",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#F5F6F8"
+  }
+}

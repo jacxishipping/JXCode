@@ -1,0 +1,30 @@
+# docker compose up -d     (put WREN_DOMAIN=connect.yourdomain.com in .env first)
+services:
+  connect:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8787"
+      STUDIO_DIR: /app/studio
+    volumes:
+      - ./studio:/app/studio:ro
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      WREN_DOMAIN: ${WREN_DOMAIN}
+      WREN_UPSTREAM: connect:8787
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - connect
+volumes:
+  caddy_data: {}
+  caddy_config: {}

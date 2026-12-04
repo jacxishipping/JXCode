@@ -1,0 +1,150 @@
+name: Build apps (Windows .exe + Android .apk)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    name: Fetch source (first run only)
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      ready: ${{ steps.commit.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: commit
+        name: Import source bundle if this repo is still empty
+        run: |
+          if [ -f source.url ] && [ ! -f package.json ]; then
+            curl -fsSL "$(cat source.url)" -o src.zip
+            unzip -q -o src.zip -d .
+            rm -f src.zip source.url
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Import Wren v0.1 source"
+            git push
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [ -f package.json ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "Waiting for source bundle"; echo "ready=false" >> "$GITHUB_OUTPUT"; fi
+
+  studio:
+    name: Test + build studio
+    needs: bootstrap
+    if: needs.bootstrap.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.bootstrap.outputs.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - name: Unit tests (core rules + compiler)
+        run: npm test
+      - name: Build single-file studio
+        run: npm run build:studio
+      - name: Generate icons
+        run: |
+          node scripts/make-icon.mjs icons/icon.png 512
+          for s in 48:mdpi 72:hdpi 96:xhdpi 144:xxhdpi 192:xxxhdpi; do
+            node scripts/make-icon.mjs icons/android/mipmap-${s#*:}/ic_launcher.png ${s%%:*}
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio
+          path: |
+            apps/studio/dist/index.html
+            icons/
+
+  windows:
+    name: Windows exe
+    needs: [bootstrap, studio]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.bootstrap.outputs.sha }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: studio, path: studio-out }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Stage app + icon
+        shell: bash
+        run: |
+          mkdir -p desktop/app desktop/build
+          cp studio-out/apps/studio/dist/index.html desktop/app/index.html
+          cp studio-out/icons/icon.png desktop/build/icon.png
+      - name: Build portable exe + installer
+        working-directory: desktop
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: desktop/release/*.exe
+
+  android:
+    name: Android apk
+    needs: [bootstrap, studio]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.bootstrap.outputs.sha }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: studio, path: studio-out }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - name: Create native Android project
+        working-directory: mobile
+        run: |
+          mkdir -p www && cp ../studio-out/apps/studio/dist/index.html www/index.html
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+      - name: App icon
+        working-directory: mobile/android/app/src/main/res
+        run: |
+          rm -rf mipmap-anydpi-v26
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp ../../../../../../studio-out/icons/android/mipmap-$d/ic_launcher.png mipmap-$d/ic_launcher.png
+            cp ../../../../../../studio-out/icons/android/mipmap-$d/ic_launcher.png mipmap-$d/ic_launcher_round.png
+          done
+      - name: Build debug apk
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../Wren-0.1.0.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: Wren-0.1.0.apk
+
+  release:
+    name: Publish downloads
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: Wren 0.1.${{ github.run_number }}
+          body: |
+            Windows: download the portable .exe (no install) or the setup .exe.
+            Android: download the .apk and allow "Install unknown apps" for your browser/files app.
+            Builds are unsigned test builds.
+          files: |
+            out/windows/*.exe
+            out/android/*.apk
+            out/studio/apps/studio/dist/index.html

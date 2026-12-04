@@ -1,0 +1,55 @@
+// v2.6c imported code components run natively in the React Native app: the generated app renders through the
+// React Native → DOM test shim; the imported Counter's state, taps, typing, class styles + links work with no web view.
+import { createRequire } from "node:module";
+import { mkdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { compileReactNative } from "../packages/compiler-rn/src/index.ts";
+import { writeApp } from "./rn-shim/write-app.ts";
+import { nativeCodeProject } from "./fixtures/native-code.ts";
+const require = createRequire("/opt/sd-artifact/node_modules/");
+const { chromium } = require("playwright");
+const shots = process.argv[3] ?? "/tmp/shots-native-code"; mkdirSync(shots, { recursive: true });
+const results = []; const check = (n, ok, d = "") => { results.push(!!ok); console.log(`${ok ? "PASS" : "FAIL"} ${n}${d ? " :: " + d : ""}`); };
+const step = async (name, fn) => { try { await fn(); } catch (e) { check(`${name} (step crashed)`, false, String(e.message).split("\n").slice(0, 3).join(" / ")); } };
+
+const dir = "/tmp/wren-rn-e2e-native-code";
+writeApp(compileReactNative(nativeCodeProject()).files, dir);
+const b = spawnSync(process.execPath, [new URL("./rn-shim/bundle.mjs", import.meta.url).pathname, dir, `${dir}.html`], { encoding: "utf8" });
+check("the app bundles (JSX through the DOM adapter)", b.status === 0, (b.stderr || "").slice(0, 600));
+const browser = await chromium.launch({ executablePath: "/ms-playwright/chromium-1208/chrome-linux64/chrome" });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+await ctx.route(/^(?!file:)/, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<p>web</p>" }));
+const app = await ctx.newPage(); app.setDefaultTimeout(4000);
+const errors = []; app.on("pageerror", (e) => errors.push(e.message));
+await step("native Counter", async () => {
+  await app.goto(`file://${dir}.html`); await app.waitForTimeout(400);
+  const title = app.locator("text=/^Cups: /").first();
+  check("renders with the prop from Wren", (await title.textContent()) === "Cups: 0", await title.textContent());
+  check("drawn natively: it's in the app itself, not a web page", (await title.count()) === 1 && (await app.locator("iframe").count()) === 0);
+  check("text runs stay inline", (await app.locator("text=Tap the").first().textContent())?.includes("button below."));
+  const btn = app.locator("[role=button]", { hasText: "Add one" });
+  for (let i = 0; i < 3; i++) await btn.click();
+  check("state works: three taps", (await title.textContent()) === "Cups: 3", await title.textContent());
+  check("re-renders: the local Badge file updates", (await app.locator("text=On a roll").count()) === 1);
+  await app.locator("input[placeholder='Your name'], textarea[placeholder='Your name']").first().fill("Ada");
+  check("typing reaches onChange(e.target.value)", (await app.locator("text=Hi Ada").count()) === 1);
+  const bg = await btn.evaluate((el) => getComputedStyle(el).backgroundColor);
+  check("site class .btn styles the native button", bg === "rgb(122, 46, 14)", bg);
+  const tc = await title.evaluate((el) => getComputedStyle(el).color);
+  check("class colour on the heading", tc === "rgb(122, 46, 14)", tc);
+  const badge = await app.locator("text=On a roll").evaluate((el) => getComputedStyle(el).fontWeight);
+  check("class weight on the badge", badge === "700", badge);
+  await app.locator("[role=button]", { hasText: "Medium" }).first().click();
+  await app.waitForTimeout(150);
+  check("select opens a sheet of choices", (await app.locator("[data-modal] >> text=Large").count()) === 1);
+  await app.screenshot({ path: `${shots}/native-select.png` });
+  await app.locator("[data-modal] >> text=Large").click();
+  await app.waitForTimeout(150);
+  check("picking a choice reaches onChange", (await app.locator("text=Size l").count()) === 1 && (await app.locator("[data-modal]").count()) === 0);
+  await app.screenshot({ path: `${shots}/native-code.png` });
+});
+check("no runtime errors", errors.length === 0, errors.slice(0, 3).join(" | "));
+await browser.close();
+const ok = results.filter(Boolean).length;
+console.log(`${ok}/${results.length} passed`);
+process.exit(ok === results.length ? 0 : 1);

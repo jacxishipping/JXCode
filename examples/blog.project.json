@@ -1,0 +1,910 @@
+{
+  "id": "prj_mw0tqzzd1xkg8",
+  "name": "Field Notes",
+  "schemaVersion": "0.1",
+  "targets": {
+    "language": "typescript",
+    "framework": "react",
+    "mobile": null
+  },
+  "theme": {
+    "id": "theme_clean",
+    "name": "Clean",
+    "colors": {
+      "primary": "#3D5A80",
+      "onPrimary": "#FFFFFF",
+      "secondary": "#98C1D9",
+      "background": "#FAFAF7",
+      "surface": "#FFFFFF",
+      "text": "#1F2933",
+      "muted": "#6B7280",
+      "border": "#E5E7EB",
+      "accent": "#EE6C4D"
+    },
+    "typography": {
+      "fontFamily": "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
+      "headingFamily": "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
+      "scale": {
+        "xs": 12,
+        "sm": 14,
+        "md": 16,
+        "lg": 20,
+        "xl": 28,
+        "xxl": 40,
+        "display": 56
+      }
+    },
+    "spacing": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "radius": {
+      "none": 0,
+      "sm": 4,
+      "md": 8,
+      "lg": 16,
+      "full": 9999
+    },
+    "shadows": {
+      "none": "none",
+      "sm": "0 1px 2px rgba(0,0,0,0.06)",
+      "md": "0 4px 12px rgba(0,0,0,0.08)",
+      "lg": "0 12px 32px rgba(0,0,0,0.12)"
+    }
+  },
+  "pages": [
+    {
+      "id": "pg_mw0tqzzd2a7ur",
+      "name": "Home",
+      "route": "/",
+      "root": {
+        "id": "stack_mw0tqzze3ilcf",
+        "type": "layout.stack",
+        "props": {},
+        "style": {
+          "direction": "column",
+          "gap": 0
+        },
+        "children": [
+          {
+            "id": "navbar_mw0tqzze9ocyp",
+            "type": "block.navbar",
+            "props": {
+              "brand": "Field Notes",
+              "links": [
+                {
+                  "label": "About",
+                  "to": "/about"
+                }
+              ],
+              "showCart": false,
+              "cartTo": "/cart",
+              "cartCount": 0
+            }
+          },
+          {
+            "id": "hero_mw0tqzzeakw5v",
+            "type": "block.hero",
+            "props": {
+              "title": "Stories about building things people love",
+              "subtitle": "Short, practical notes on design, motion and shipping fast.",
+              "ctaLabel": "",
+              "align": "center",
+              "eyebrow": "Field Notes"
+            }
+          },
+          {
+            "id": "section_mw0tqzzedmbam",
+            "type": "layout.section",
+            "props": {
+              "anchor": "posts"
+            },
+            "style": {
+              "paddingY": "space.8",
+              "paddingX": "space.5"
+            },
+            "children": [
+              {
+                "id": "container_mw0tqzzec8rfv",
+                "type": "layout.container",
+                "props": {},
+                "style": {
+                  "maxWidth": 1120,
+                  "width": "100%"
+                },
+                "children": [
+                  {
+                    "id": "heading_mw0tqzzebpdzx",
+                    "type": "element.heading",
+                    "props": {
+                      "text": "Latest posts",
+                      "level": "2"
+                    },
+                    "style": {
+                      "marginBottom": "space.5"
+                    }
+                  },
+                  {
+                    "id": "home_list",
+                    "type": "layout.collectionList",
+                    "props": {
+                      "sortBy": "date",
+                      "sortDir": "desc",
+                      "filterField": "",
+                      "filterOp": "is",
+                      "filterValue": "",
+                      "limit": 6,
+                      "emptyText": "No posts yet.",
+                      "collection": "posts"
+                    },
+                    "style": {
+                      "columns": 3,
+                      "gap": "space.5"
+                    },
+                    "children": [
+                      {
+                        "id": "instance_mw0tqzzfjsb4i",
+                        "type": "component.instance",
+                        "props": {
+                          "variant": "",
+                          "values": {},
+                          "component": "cmp_mw0tqzzfiswko"
+                        },
+                        "bind": {
+                          "values.title": "item.title",
+                          "values.excerpt": "item.excerpt",
+                          "values.cover": "item.cover",
+                          "values.tag": "item.tag",
+                          "values.date": "item.date"
+                        }
+                      }
+                    ],
+                    "responsive": {
+                      "tablet": {
+                        "columns": 2
+                      },
+                      "phone": {
+                        "columns": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "section_mw0tqzzegzecx",
+            "type": "layout.section",
+            "props": {},
+            "style": {
+              "paddingY": "space.6",
+              "paddingX": "space.5"
+            },
+            "children": [
+              {
+                "id": "container_mw0tqzzef3o3u",
+                "type": "layout.container",
+                "props": {},
+                "style": {
+                  "maxWidth": 1120,
+                  "width": "100%"
+                },
+                "children": [
+                  {
+                    "id": "heading_mw0tqzzeerzhu",
+                    "type": "element.heading",
+                    "props": {
+                      "text": "Editor's pick",
+                      "level": "2"
+                    },
+                    "style": {
+                      "marginBottom": "space.5"
+                    }
+                  },
+                  {
+                    "id": "pick_list",
+                    "type": "layout.collectionList",
+                    "props": {
+                      "sortBy": "",
+                      "sortDir": "asc",
+                      "filterField": "tag",
+                      "filterOp": "is",
+                      "filterValue": "Design",
+                      "limit": 1,
+                      "emptyText": "Nothing here yet.",
+                      "collection": "posts"
+                    },
+                    "style": {
+                      "columns": 1,
+                      "gap": "space.5"
+                    },
+                    "children": [
+                      {
+                        "id": "instance_mw0tqzzgl5k41",
+                        "type": "component.instance",
+                        "props": {
+                          "variant": "v_mw0tqzzfk0qn2",
+                          "values": {
+                            "showTag": false
+                          },
+                          "component": "cmp_mw0tqzzfiswko"
+                        },
+                        "bind": {
+                          "values.title": "item.title",
+                          "values.excerpt": "item.excerpt",
+                          "values.cover": "item.cover",
+                          "values.tag": "item.tag",
+                          "values.date": "item.date"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "footer_mw0tqzzehfyuv",
+            "type": "block.footer",
+            "props": {
+              "brand": "Field Notes",
+              "text": "Notes on design, building and shipping.",
+              "links": [
+                {
+                  "label": "About",
+                  "to": "/about"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "meta": {
+        "title": "Field Notes"
+      }
+    },
+    {
+      "id": "pg_mw0tqzze4a2h7",
+      "name": "About",
+      "route": "/about",
+      "root": {
+        "id": "stack_mw0tqzze5by1s",
+        "type": "layout.stack",
+        "props": {},
+        "style": {
+          "direction": "column",
+          "gap": 0
+        },
+        "children": [
+          {
+            "id": "navbar_mw0tqzzi11lkf5",
+            "type": "block.navbar",
+            "props": {
+              "brand": "Field Notes",
+              "links": [
+                {
+                  "label": "About",
+                  "to": "/about"
+                }
+              ],
+              "showCart": false,
+              "cartTo": "/cart",
+              "cartCount": 0
+            }
+          },
+          {
+            "id": "section_mw0tqzzi15t41n",
+            "type": "layout.section",
+            "props": {},
+            "style": {
+              "paddingY": "space.8",
+              "paddingX": "space.5"
+            },
+            "children": [
+              {
+                "id": "container_mw0tqzzi14uno8",
+                "type": "layout.container",
+                "props": {},
+                "style": {
+                  "maxWidth": 760,
+                  "width": "100%",
+                  "gap": "space.4"
+                },
+                "children": [
+                  {
+                    "id": "heading_mw0tqzzi12hej9",
+                    "type": "element.heading",
+                    "props": {
+                      "text": "About",
+                      "level": "1"
+                    }
+                  },
+                  {
+                    "id": "text_mw0tqzzi1377xm",
+                    "type": "element.text",
+                    "props": {
+                      "text": "Field Notes is a small publication about building websites and apps people enjoy using.",
+                      "size": "lg",
+                      "tone": "default"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "footer_mw0tqzzi16jn8t",
+            "type": "block.footer",
+            "props": {
+              "brand": "Field Notes",
+              "text": "Notes on design, building and shipping.",
+              "links": [
+                {
+                  "label": "About",
+                  "to": "/about"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "meta": {
+        "title": "About"
+      }
+    },
+    {
+      "id": "pg_mw0tqzze6o1j5",
+      "name": "Post",
+      "route": "/blog/:slug",
+      "root": {
+        "id": "stack_mw0tqzze7tlg1",
+        "type": "layout.stack",
+        "props": {},
+        "style": {
+          "direction": "column",
+          "gap": 0
+        },
+        "children": [
+          {
+            "id": "navbar_mw0tqzzimyzii",
+            "type": "block.navbar",
+            "props": {
+              "brand": "Field Notes",
+              "links": [
+                {
+                  "label": "About",
+                  "to": "/about"
+                }
+              ],
+              "showCart": false,
+              "cartTo": "/cart",
+              "cartCount": 0
+            }
+          },
+          {
+            "id": "section_mw0tqzziuq2nc",
+            "type": "layout.section",
+            "props": {},
+            "style": {
+              "paddingY": "space.8",
+              "paddingX": "space.5"
+            },
+            "children": [
+              {
+                "id": "container_mw0tqzzit3azv",
+                "type": "layout.container",
+                "props": {},
+                "style": {
+                  "maxWidth": 760,
+                  "width": "100%",
+                  "gap": "space.4"
+                },
+                "children": [
+                  {
+                    "id": "link_mw0tqzzinv4na",
+                    "type": "element.link",
+                    "props": {
+                      "label": "← All posts",
+                      "to": "/"
+                    }
+                  },
+                  {
+                    "id": "badge_mw0tqzziogmtl",
+                    "type": "element.badge",
+                    "props": {
+                      "text": "New"
+                    },
+                    "bind": {
+                      "text": "item.tag"
+                    }
+                  },
+                  {
+                    "id": "heading_mw0tqzzipnz5s",
+                    "type": "element.heading",
+                    "props": {
+                      "text": "Heading",
+                      "level": "1"
+                    },
+                    "bind": {
+                      "text": "item.title"
+                    }
+                  },
+                  {
+                    "id": "text_mw0tqzziqc9bb",
+                    "type": "element.text",
+                    "props": {
+                      "text": "Your text here",
+                      "size": "sm",
+                      "tone": "muted"
+                    },
+                    "bind": {
+                      "text": "item.date"
+                    }
+                  },
+                  {
+                    "id": "image_mw0tqzzir9xpn",
+                    "type": "element.image",
+                    "props": {
+                      "src": "https://picsum.photos/800/500",
+                      "alt": "",
+                      "fit": "cover",
+                      "height": 420
+                    },
+                    "bind": {
+                      "src": "item.cover"
+                    }
+                  },
+                  {
+                    "id": "text_mw0tqzzisu2ge",
+                    "type": "element.text",
+                    "props": {
+                      "text": "Your text here",
+                      "size": "lg",
+                      "tone": "default"
+                    },
+                    "bind": {
+                      "text": "item.body"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "section_mw0tqzziyuddl",
+            "type": "layout.section",
+            "props": {},
+            "style": {
+              "paddingY": "space.6",
+              "paddingX": "space.5"
+            },
+            "children": [
+              {
+                "id": "container_mw0tqzzixlfmp",
+                "type": "layout.container",
+                "props": {},
+                "style": {
+                  "maxWidth": 1120,
+                  "width": "100%"
+                },
+                "children": [
+                  {
+                    "id": "heading_mw0tqzzivhpvx",
+                    "type": "element.heading",
+                    "props": {
+                      "text": "Keep reading",
+                      "level": "2"
+                    },
+                    "style": {
+                      "marginBottom": "space.5"
+                    }
+                  },
+                  {
+                    "id": "collectionList_mw0tqzziwfvvo",
+                    "type": "layout.collectionList",
+                    "props": {
+                      "sortBy": "date",
+                      "sortDir": "desc",
+                      "filterField": "",
+                      "filterOp": "is",
+                      "filterValue": "",
+                      "limit": 3,
+                      "emptyText": "Nothing here yet.",
+                      "collection": "posts"
+                    },
+                    "style": {
+                      "columns": 3,
+                      "gap": "space.5"
+                    },
+                    "children": [
+                      {
+                        "id": "instance_mw0tqzzi10wrkw",
+                        "type": "component.instance",
+                        "props": {
+                          "variant": "",
+                          "values": {},
+                          "component": "cmp_mw0tqzzfiswko"
+                        },
+                        "bind": {
+                          "values.title": "item.title",
+                          "values.excerpt": "item.excerpt",
+                          "values.cover": "item.cover",
+                          "values.tag": "item.tag",
+                          "values.date": "item.date"
+                        }
+                      }
+                    ],
+                    "responsive": {
+                      "phone": {
+                        "columns": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "footer_mw0tqzziztnrq",
+            "type": "block.footer",
+            "props": {
+              "brand": "Field Notes",
+              "text": "Notes on design, building and shipping.",
+              "links": [
+                {
+                  "label": "About",
+                  "to": "/about"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "meta": {
+        "title": "Post"
+      },
+      "collection": "posts"
+    }
+  ],
+  "data": {
+    "collections": [
+      {
+        "id": "posts",
+        "name": "Posts",
+        "fields": [
+          {
+            "key": "title",
+            "label": "Title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "slug",
+            "label": "Slug",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "excerpt",
+            "label": "Excerpt",
+            "type": "longText"
+          },
+          {
+            "key": "cover",
+            "label": "Cover",
+            "type": "image"
+          },
+          {
+            "key": "body",
+            "label": "Body",
+            "type": "longText"
+          },
+          {
+            "key": "tag",
+            "label": "Tag",
+            "type": "text"
+          },
+          {
+            "key": "date",
+            "label": "Date",
+            "type": "date"
+          },
+          {
+            "key": "readTime",
+            "label": "Read time (min)",
+            "type": "number"
+          }
+        ],
+        "seed": [
+          {
+            "id": "posts_1",
+            "title": "Designing for thumbs first",
+            "slug": "designing-for-thumbs",
+            "excerpt": "Why every layout we ship now starts at 390px wide.",
+            "cover": "https://picsum.photos/seed/thumbs/1200/800",
+            "body": "Most visitors arrive on a phone. So we sketch the phone layout first, then let it grow. The result: fewer surprises, faster pages and buttons you can actually hit.",
+            "tag": "Design",
+            "date": "2026-10-28",
+            "readTime": 4
+          },
+          {
+            "id": "posts_2",
+            "title": "Shipping a site in an afternoon",
+            "slug": "site-in-an-afternoon",
+            "excerpt": "Blocks, a theme, one collection. Done before dinner.",
+            "cover": "https://picsum.photos/seed/afternoon/1200/800",
+            "body": "Start from a template, swap the copy, connect a collection and publish. The trick is deciding less: one font pair, one accent color, one call to action.",
+            "tag": "Guides",
+            "date": "2026-10-21",
+            "readTime": 6
+          },
+          {
+            "id": "posts_3",
+            "title": "Motion that earns its keep",
+            "slug": "motion-that-earns",
+            "excerpt": "Animations should explain, not decorate.",
+            "cover": "https://picsum.photos/seed/motion/1200/800",
+            "body": "Use appear effects to guide the eye down the page and hover states to signal what is clickable. If an animation doesn't help someone understand, cut it.",
+            "tag": "Design",
+            "date": "2026-10-14",
+            "readTime": 5
+          },
+          {
+            "id": "posts_4",
+            "title": "Components without the ceremony",
+            "slug": "components",
+            "excerpt": "Make it once, use it everywhere, change it in one place.",
+            "cover": "https://picsum.photos/seed/components/1200/800",
+            "body": "Turn any card into a component, expose the bits that change as props and add a variant for the featured look. Every instance updates when you edit the master.",
+            "tag": "Guides",
+            "date": "2026-10-07",
+            "readTime": 3
+          },
+          {
+            "id": "posts_5",
+            "title": "A CMS your client can live with",
+            "slug": "cms-for-clients",
+            "excerpt": "Spreadsheet simple, still structured.",
+            "cover": "https://picsum.photos/seed/cms/1200/800",
+            "body": "Fields with types, a table to edit them and pages that build themselves from every row. Your client edits words, not layouts.",
+            "tag": "Product",
+            "date": "2026-09-30",
+            "readTime": 7
+          },
+          {
+            "id": "posts_6",
+            "title": "Export the code, keep your options",
+            "slug": "export-the-code",
+            "excerpt": "No lock-in, ever.",
+            "cover": "https://picsum.photos/seed/export/1200/800",
+            "body": "Every project compiles to real code you can run anywhere. Start visual, finish in your editor if you want to.",
+            "tag": "Product",
+            "date": "2026-09-23",
+            "readTime": 4
+          }
+        ]
+      }
+    ]
+  },
+  "logic": {
+    "state": [],
+    "actions": []
+  },
+  "integrations": [],
+  "customCode": [],
+  "version": 48,
+  "components": [
+    {
+      "id": "cmp_mw0tqzzfiswko",
+      "name": "Post card",
+      "root": {
+        "id": "card_mw0tqzze8of5o",
+        "type": "layout.card",
+        "props": {
+          "to": "/blog/:slug"
+        },
+        "style": {
+          "padding": 0,
+          "radius": "radius.lg",
+          "background": "color.surface",
+          "shadow": "shadow.sm",
+          "direction": "column",
+          "gap": 0,
+          "overflow": "hidden"
+        },
+        "children": [
+          {
+            "id": "pc_cover",
+            "type": "element.image",
+            "props": {
+              "src": "https://picsum.photos/seed/card/1200/800",
+              "alt": "",
+              "fit": "cover",
+              "height": 200
+            }
+          },
+          {
+            "id": "pc_body",
+            "type": "layout.stack",
+            "props": {},
+            "style": {
+              "direction": "column",
+              "gap": "space.2",
+              "padding": "space.5"
+            },
+            "children": [
+              {
+                "id": "pc_tag",
+                "type": "element.badge",
+                "props": {
+                  "text": "Tag"
+                }
+              },
+              {
+                "id": "pc_title",
+                "type": "element.heading",
+                "props": {
+                  "text": "Post title",
+                  "level": "3"
+                }
+              },
+              {
+                "id": "pc_excerpt",
+                "type": "element.text",
+                "props": {
+                  "text": "A short summary of the post.",
+                  "size": "sm",
+                  "tone": "muted"
+                }
+              },
+              {
+                "id": "pc_date",
+                "type": "element.text",
+                "props": {
+                  "text": "2026-01-01",
+                  "size": "xs",
+                  "tone": "muted"
+                }
+              }
+            ]
+          }
+        ],
+        "effects": {
+          "hover": {
+            "y": -4,
+            "shadow": "shadow.lg"
+          },
+          "transition": 220
+        }
+      },
+      "props": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "targets": [
+            {
+              "nodeId": "pc_title",
+              "kind": "prop",
+              "path": "text"
+            }
+          ]
+        },
+        {
+          "key": "excerpt",
+          "label": "Excerpt",
+          "type": "text",
+          "targets": [
+            {
+              "nodeId": "pc_excerpt",
+              "kind": "prop",
+              "path": "text"
+            }
+          ]
+        },
+        {
+          "key": "cover",
+          "label": "Cover",
+          "type": "image",
+          "targets": [
+            {
+              "nodeId": "pc_cover",
+              "kind": "prop",
+              "path": "src"
+            }
+          ]
+        },
+        {
+          "key": "tag",
+          "label": "Tag",
+          "type": "text",
+          "targets": [
+            {
+              "nodeId": "pc_tag",
+              "kind": "prop",
+              "path": "text"
+            }
+          ]
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "targets": [
+            {
+              "nodeId": "pc_date",
+              "kind": "prop",
+              "path": "text"
+            }
+          ]
+        },
+        {
+          "key": "link",
+          "label": "Link",
+          "type": "link",
+          "targets": [
+            {
+              "nodeId": "card_mw0tqzze8of5o",
+              "kind": "prop",
+              "path": "to"
+            }
+          ]
+        },
+        {
+          "key": "showTag",
+          "label": "Show tag",
+          "type": "boolean",
+          "targets": [
+            {
+              "nodeId": "pc_tag",
+              "kind": "visible",
+              "path": ""
+            }
+          ],
+          "default": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "v_mw0tqzzfk0qn2",
+          "name": "Featured",
+          "styles": {
+            "card_mw0tqzze8of5o": {
+              "direction": "row",
+              "background": "color.primary",
+              "color": "color.onPrimary"
+            },
+            "pc_cover": {
+              "width": "50%",
+              "height": 360
+            },
+            "pc_body": {
+              "padding": "space.7",
+              "justify": "center",
+              "width": "50%"
+            },
+            "pc_title": {
+              "fontSize": 34,
+              "color": "color.onPrimary"
+            },
+            "pc_excerpt": {
+              "color": "color.onPrimary"
+            },
+            "pc_date": {
+              "color": "color.onPrimary"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

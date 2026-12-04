@@ -1,0 +1,47 @@
+{
+  "name": "jxcode-desktop",
+  "productName": "JXCode",
+  "version": "0.1.0",
+  "description": "JXCode: build visually and export real code.",
+  "author": "Osian Enterprise",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "tech.osian.wren",
+    "productName": "JXCode",
+    "files": [
+      "main.js",
+      "preload.js",
+      "mcp-bridge.js",
+      "app/**",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "JXCode-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "JXCode-${version}-setup.exe",
+      "oneClick": true,
+      "createDesktopShortcut": true
+    },
+    "copyright": "Copyright © 2026 Osian Enterprise"
+  }
+}

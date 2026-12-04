@@ -1,0 +1,1 @@
+{ "name": "@wren/connect", "version": "1.0.0", "private": true, "type": "module", "bin": { "wren-connect": "dist/wren-connect.mjs" }, "scripts": { "build": "node build.mjs", "start": "node dist/wren-connect.mjs" }, "engines": { "node": ">=20" } }

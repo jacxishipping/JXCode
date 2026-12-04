@@ -1,0 +1,34 @@
+Wren
+Copyright (C) 2026 Osian Enterprise (Dhyanam Shah). All rights reserved where not granted below.
+https://github.com/dhyanamgit/wren
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License version 3 (AGPL-3.0-only, see LICENSE), together with the additional
+terms below, which are permitted by section 7 of that license.
+
+ADDITIONAL TERMS (AGPL-3.0 section 7)
+
+1. Credit stays with the authors (section 7(b)).
+   Every copy and every modified version must keep this NOTICE file, the LICENSE file and all copyright
+   and author notices intact. Any program built from this code that people use, locally or over a
+   network, must show a visible credit that reads "Based on Wren by Osian Enterprise", linking to
+   https://github.com/dhyanamgit/wren. Put it somewhere people actually see (for example the footer,
+   an About screen or Settings), in a size no smaller than the surrounding text.
+
+2. No passing it off as your own (section 7(c)).
+   You may not say or suggest that a modified version is the original Wren, or that you alone made it.
+   Modified versions must be clearly marked as changed, with the date of the change, in the source
+   and in the credit above (for example "Based on Wren by Osian Enterprise, modified by Example Co").
+
+3. Names and logos (section 7(e)).
+   This license gives no right to use the names "Wren" or "Osian Enterprise" or the Wren logo, except
+   as needed for the credit in term 1. A modified version you publish must use its own name and logo.
+
+WHAT YOU MAKE WITH WREN IS YOURS
+Websites, apps and projects you build with Wren, and the code Wren exports or generates for them, are
+not covered by this license or these terms. You can use, sell and license them however you like.
+
+---
+本项目以 AGPL-3.0 开源，并附加第 7 条允许的条款：必须保留本 NOTICE 与版权声明；任何基于本项目的程序须在界面
+显著位置标明 "Based on Wren by Osian Enterprise" 并链接到本仓库；不得声称修改版是原版或由你独立制作；不授予
+"Wren"、"Osian Enterprise" 名称与图标的使用权。用 Wren 制作和导出的网站、App 与代码归你所有，不受此限制。

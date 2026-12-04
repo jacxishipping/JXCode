@@ -1,0 +1,41 @@
+{
+  "name": "jxcode",
+  "private": true,
+  "version": "2.8.1",
+  "type": "module",
+  "scripts": {
+    "example": "node scripts/make-example.ts",
+    "compile": "node scripts/compile.ts",
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "build:studio": "node apps/studio/build.mjs",
+    "build:mcp": "node packages/mcp/build.mjs",
+    "build:connect": "node apps/connect/build.mjs",
+    "build": "npm run build:mcp && npm run build:studio && npm run build:connect",
+    "start": "node apps/connect/dist/wren-connect.mjs"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "framer-motion": "13.5.0",
+    "zustand": "5.0.16",
+    "lucide-react": "0.577.0",
+    "fflate": "0.8.3",
+    "acorn": "8.19.0",
+    "acorn-jsx": "5.3.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.2",
+    "typescript": "5.6.3",
+    "playwright": "1.58.2"
+  },
+  "license": "SEE LICENSE IN NOTICE",
+  "description": "JXCode: a visual website and app builder. Based on Wren by Osian Enterprise.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jacxishipping/JXCode.git"
+  }
+}
