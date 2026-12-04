@@ -44,7 +44,7 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .switch { width: 51px; height: 31px; border-radius: 31px; border: 0; padding: 2px; background: var(--fill-strong); cursor: pointer; display: flex; justify-content: flex-start; transition: background .25s var(--spring); flex-shrink: 0; }
 .switch.is-on { background: var(--green); }
 /* v1.1b: a CSS slide (a layout animation drifted when the switch sat in a sheet that was still moving) */
-.switch__knob { width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 3px 1px rgba(0,0,0,.06); display: block; flex: none; transition: transform .32s cubic-bezier(.3, 1.35, .5, 1); }
+.switch__knob { width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 3px 1px rgba(0,0,0,.06); display: block; flex: none; transition: transform .24s cubic-bezier(.2, 0, 0, 1); }
 .switch.is-on .switch__knob { transform: translateX(20px); }
 .switch:active:not(:disabled) .switch__knob { width: 31px; }
 .switch.is-on:active:not(:disabled) .switch__knob { transform: translateX(16px); }
@@ -2075,7 +2075,7 @@ body.is-resizing, body.is-resizing * { cursor: ew-resize !important; user-select
 
 /* v2.5c agent sign-in alert (iOS-style) */
 .ask-dim { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: rgba(0,0,0,.32); padding: 20px; animation: ask-in .18s ease-out; }
-.ask-alert { width: min(300px, 100%); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8); border-radius: 16px; box-shadow: 0 18px 60px rgba(0,0,0,.28); text-align: center; overflow: hidden; display: grid; justify-items: center; padding-top: 18px; animation: ask-pop .22s cubic-bezier(.2,.9,.3,1.2); }
+.ask-alert { width: min(300px, 100%); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8); border-radius: 16px; box-shadow: 0 18px 60px rgba(0,0,0,.28); text-align: center; overflow: hidden; display: grid; justify-items: center; padding-top: 18px; animation: ask-pop .22s cubic-bezier(.2, 0, 0, 1); }
 .ask-alert__icon { width: 44px; height: 44px; border-radius: 12px; background: #E4714A; display: grid; place-items: center; margin-bottom: 8px; }
 .ask-alert__title { font-size: 17px; font-weight: 700; line-height: 1.3; margin: 0 16px 6px; overflow-wrap: anywhere; }
 .ask-alert__text { font-size: 13px; line-height: 1.4; margin: 0 16px 16px; color: var(--text-2, #6e6e73); }

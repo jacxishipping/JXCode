@@ -39,6 +39,7 @@ export function SectionThumb({ id, node, project }: { id: string; node: Node; pr
   const [doc, setDoc] = useState("");
   const [width, setWidth] = useState(220);
   const [height, setHeight] = useState(0);
+  const [ready, setReady] = useState(false);
   const key = `${id}:${themeKey(project.theme)}`;
   useEffect(() => {
     const el = box.current;
@@ -56,12 +57,13 @@ export function SectionThumb({ id, node, project }: { id: string; node: Node; pr
   const scale = width / W;
   const shown = Math.min(Math.max(height * scale, 64), 180);
   return (
-    <div ref={box} className="sec-thumb" style={{ height: height ? shown : 104 }}>
+    <div ref={box} className={`sec-thumb${doc ? "" : " is-loading"}`} style={{ height: height ? shown : 104, background: project.theme.colors.background }}>
       {doc && (
         <iframe
           title="" aria-hidden="true" tabIndex={-1} srcDoc={doc}
+          data-ready={ready ? "1" : undefined}
           style={{ width: W, height: height || 900, transform: `scale(${scale})` }}
-          onLoad={(e) => { const d = (e.target as HTMLIFrameElement).contentDocument; if (d) setHeight(d.body.scrollHeight); }}
+          onLoad={(e) => { const d = (e.target as HTMLIFrameElement).contentDocument; if (d) setHeight(d.body.scrollHeight); setReady(true); }}
         />
       )}
     </div>
@@ -73,6 +75,8 @@ export function LiveThumb({ cacheKey, make, height }: { cacheKey: string; make: 
   const box = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState(() => cache.get(cacheKey) ?? "");
   const [width, setWidth] = useState(300);
+  const [ready, setReady] = useState(false);
+  const [bg, setBg] = useState<string>();
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -82,6 +86,7 @@ export function LiveThumb({ cacheKey, make, height }: { cacheKey: string; make: 
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
       const { node, project } = make();
+      setBg(project.theme.colors.background);
       setDoc(sectionHtml(cacheKey, node, project));
     }, { rootMargin: "300px" });
     io.observe(el);
@@ -89,8 +94,8 @@ export function LiveThumb({ cacheKey, make, height }: { cacheKey: string; make: 
   }, [cacheKey]); // eslint-disable-line
   const scale = width / W;
   return (
-    <div ref={box} className="live-thumb" style={{ height }}>
-      {doc && <iframe title="" aria-hidden="true" tabIndex={-1} srcDoc={doc} style={{ width: W, height: Math.ceil(height / scale) + 2, transform: `scale(${scale})` }} />}
+    <div ref={box} className={`live-thumb${doc ? "" : " is-loading"}${ready ? " is-ready" : ""}`} style={{ height, background: bg }}>
+      {doc && <iframe title="" aria-hidden="true" tabIndex={-1} srcDoc={doc} onLoad={() => setReady(true)} style={{ width: W, height: Math.ceil(height / scale) + 2, transform: `scale(${scale})` }} />}
     </div>
   );
 }

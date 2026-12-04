@@ -159,7 +159,7 @@ function Home() {
         <div className="home__brand"><JXCodeMark size={32} /><span>{BRAND.name}</span></div>
         <div className="home__bar-actions">
           <IconButton title={dark ? "Light mode" : "Dark mode"} onClick={() => setAppearance(dark ? "light" : "dark")}>{dark ? <Sun size={18} strokeWidth={2.2} /> : <Moon size={18} strokeWidth={2.2} />}</IconButton>
-          <Button kind="plain" size="md" icon={<Heart size={16} />} title="Support the original open-source authors" onClick={() => window.open(SPONSOR_URL, "_blank", "noopener")}><span className="home__donate-label">Support</span></Button>
+          <Button kind="plain" size="md" className="home__support" icon={<Heart size={16} />} title="Support the original open-source authors" onClick={() => window.open(SPONSOR_URL, "_blank", "noopener")}><span className="home__donate-label">Support</span></Button>
           <Button kind="gray" size="md" icon={<CodeXml size={17} strokeWidth={2.6} />} title="Import React code: paste, a zip or a GitHub repo" aria-label="Import" onClick={() => setImporting(true)}><span className="home__donate-label">Import</span></Button>
           <Button kind="filled" size="md" icon={<Plus size={16} />} onClick={() => setCreating(true)}>New project</Button>
           <AccountChip />
@@ -178,7 +178,10 @@ function Home() {
             <button key={t.id} type="button" className={`tpl tpl--${t.id}`}
               onClick={() => open(t.build(t.id === "blank" ? "Untitled project" : t.name, "typescript"))}>
               {t.id === "blank"
-                ? <span className="tpl__blank"><Plus size={30} strokeWidth={2.2} /></span>
+                ? <span className="tpl__blank" aria-hidden>
+                    <span className="tpl-wire"><i /><i /><i /></span>
+                    <span className="tpl-blank-mark"><Plus size={12} strokeWidth={2.6} />Start here</span>
+                  </span>
                 : <LiveThumb cacheKey={`tpl:${t.id}`} height={176} make={() => { const p = t.build(t.name, "typescript"); return { node: p.pages[0]!.root, project: p }; }} />}
               <span className="tpl__meta">
                 <span className="tpl__name">{t.name}</span>
@@ -323,7 +326,7 @@ function Editor() {
   const pluginCount = usePluginCount();
   const agentsLive = agentStatus === "live";
   const wsToggleFull = (
-    <Segmented<Workspace> id="ws" size="sm" className={lv >= 2 ? "ws-icons" : undefined} value={workspace} onChange={st.setWorkspace} options={[
+    <Segmented<Workspace> id="ws" size="sm" value={workspace} onChange={st.setWorkspace} options={[
       { value: "design", label: <span className="mode-l"><Brush size={14} strokeWidth={2.4} /><span className="mode-t">Design</span></span>, title: "Design" },
       { value: "data", label: <span className="mode-l"><Database size={14} strokeWidth={2.4} /><span className="mode-t">Data</span></span>, title: "Data" },
       { value: "logic", label: <span className="mode-l"><Workflow size={14} strokeWidth={2.4} /><span className="mode-t">Logic</span></span>, title: "Logic" },
@@ -336,11 +339,16 @@ function Editor() {
     ]} />
   );
   const WS_NAMES: Record<string, string> = { design: "Design", data: "Data", logic: "Logic", users: "Users", store: "Store", integrations: "Integrations", analytics: "Analytics", agents: "Agents", plugins: "Plugins" };
-  const wsToggle = lv >= 6 ? (
+  const WS_ICONS: Record<string, typeof Brush> = { design: Brush, data: Database, logic: Workflow, users: UsersRound, store: ShoppingBag, integrations: Plug, analytics: BarChart3, agents: Bot, plugins: Puzzle };
+  // Nine workspaces as labels don't fit at laptop widths, and nine unlabeled icons are guesswork. Below the
+  // labeled bar, collapse to one labeled menu that always shows where you are.
+  const CurWsIcon = WS_ICONS[workspace] ?? Brush;
+  const wsToggle = lv >= 2 ? (
     <span className="ws-pill" data-ws-menu>
       <select aria-label="Workspace" value={workspace} onChange={(e) => st.setWorkspace(e.target.value as Workspace)}>
         {Object.entries(WS_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
       </select>
+      <CurWsIcon size={14} strokeWidth={2.4} className="ws-pill__icon" />
       <span className="ws-pill__label">{WS_NAMES[workspace]}</span>
       <ChevronDown size={14} strokeWidth={2.6} />
     </span>
@@ -380,7 +388,7 @@ function Editor() {
     <div className={`editor${compact ? " editor--compact" : medium ? " editor--medium" : ""}${inDesign ? "" : " editor--ws"}`}>
       <header className={`topbar glass topbar--fit-${lv}`} ref={(el) => { fit.ref.current = el; }} data-fit={lv}>
         <div className="topbar__left">
-          <button type="button" className="back" onClick={st.goHome} title="Projects"><ChevronLeft size={22} strokeWidth={2.6} />{!compact && lv < 1 && <span>Projects</span>}</button>
+          <button type="button" className="back" onClick={st.goHome} title="Projects" aria-label="Back to projects"><ChevronLeft size={22} strokeWidth={2.6} aria-hidden />{!compact && lv < 1 && <span>Projects</span>}</button>
           {!compact && <div className={`topbar__title${lv >= 9 ? " topbar__title--pill" : ""}`}>{lv < 9 && <strong>{project.branch ? project.branch.name : project.name}</strong>}<BranchPill /></div>}
           {compact && pageSelect}
         </div>

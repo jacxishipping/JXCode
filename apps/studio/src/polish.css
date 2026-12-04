@@ -13,7 +13,10 @@
   --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-xl: 12px;
   --spring: cubic-bezier(.2,0,0,1); --spring-soft: cubic-bezier(.2,0,0,1);
   --t-fast: 120ms; --t-med: 180ms; --press: .99;
-  --green-text: #237344; --red-ink: #B82837;
+  /* Semantic ink is readable on the lightest surface and on its own 12–18% tint. */
+  --green-text: #1F7A4D; --red-ink: #B82837; --orange-ink: #8F5A00; --purple-ink: #6D4AC4;
+  --placeholder: #6B7584; --focus-ring: #2563EB;
+  --tint-2: #EAF0FF;
 }
 [data-theme="dark"] {
   --tint: #8CB4FF; --tint-fill: #315FC4; --tint-ink: #A4C3FF; --tint-2: #24334E;
@@ -23,10 +26,23 @@
   --sep: #343D49; --sep-opaque: #343D49;
   --menu-bg: var(--bg-2); --glass: var(--bg-2); --glass-strong: var(--bg-2); --glass-border: var(--sep);
   --shadow-1: none; --shadow-2: 0 4px 16px rgba(0,0,0,.18); --shadow-3: 0 12px 40px rgba(0,0,0,.26);
-  --green-text: #80D5A2; --red-ink: #FF9CA7;
+  --green-text: #7FD4A3; --red-ink: #FFA3AB; --orange-ink: #F2C46B; --purple-ink: #C4ADF5;
+  --placeholder: #8A95A5; --focus-ring: #8CB4FF;
 }
 body { letter-spacing: 0; text-rendering: optimizeLegibility; }
+/* Buttons and fields respond on the first tap (no 300ms double-tap-zoom wait). The canvas keeps its own gestures. */
+:is(button, a, label, select, input, textarea, .seg, .tile, .tab, .nav-row, .lib-tile, .page-pill, .ws-pill, .cat-chip) { touch-action: manipulation; }
 button, input, select, textarea { letter-spacing: 0; }
+/* Browser surfaces ship with defaults that belong to no design system: theme them from the palette. */
+html { accent-color: var(--tint-fill); }
+body { caret-color: var(--tint); }
+input, textarea, select, [contenteditable="true"] { caret-color: var(--tint); }
+::placeholder { color: var(--placeholder); opacity: 1; }
+::selection { background: color-mix(in srgb, var(--tint) 22%, transparent); }
+::spelling-error { text-decoration-color: var(--red-ink); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* Native pickers keep an explicit color pair so Windows dark mode doesn't repaint them. */
+select, option { color: var(--label); background-color: var(--bg-2); }
 .jxcode-mark { display: block; flex: none; }
 .glass, .home__bar, .agent, .hud, .preview-badge, .wpage__nav, .tabbar, .zoom-pill {
   backdrop-filter: none; -webkit-backdrop-filter: none;
@@ -34,8 +50,12 @@ button, input, select, textarea { letter-spacing: 0; }
 /* A shared rhythm for controls; active and focus states have different jobs. */
 .btn-ui, .icon-btn, .icon-chip, .seg__opt, .cat-chip, .back, .page-pill, .ws-pill {
   border-radius: 8px; font-weight: 500;
-  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), opacity var(--t-fast);
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), opacity var(--t-fast), box-shadow var(--t-fast);
 }
+.btn-ui:focus-visible, .icon-btn:focus-visible, .icon-chip:focus-visible, .seg__opt:focus-visible,
+.cat-chip:focus-visible, .back:focus-visible, .page-pill:focus-within { outline: none; box-shadow: 0 0 0 2px var(--bg-2), 0 0 0 4px var(--focus-ring); }
+.btn-ui:active:not(:disabled), .icon-btn:active:not(:disabled), .icon-chip:active:not(:disabled) { transform: scale(.97); }
+.btn-ui:disabled, .icon-btn:disabled, .icon-chip:disabled { opacity: .45; }
 .btn-ui { min-height: 36px; gap: 8px; border: 1px solid transparent; }
 .btn-ui--sm { min-height: 32px; padding: 4px 12px; }
 .btn-ui--md { padding: 8px 16px; font-size: 14px; }
@@ -43,16 +63,23 @@ button, input, select, textarea { letter-spacing: 0; }
 .btn-ui--gray { background: var(--bg-2); border-color: var(--sep); }
 .btn-ui--plain { color: var(--label-2); }
 .btn-ui--filled:hover:not(:disabled) { filter: none; background: color-mix(in srgb, var(--tint-fill) 88%, #000); }
-.btn-ui--gray:hover:not(:disabled), .icon-btn:hover:not(:disabled) { background: var(--fill-2); }
+.btn-ui--gray:hover:not(:disabled), .icon-btn:hover:not(:disabled), .icon-chip:hover:not(:disabled) { background: var(--fill-2); }
+.btn-ui--gray:hover:not(:disabled) { border-color: var(--label-3); }
 .btn-ui--tinted { color: var(--tint-ink); background: var(--tint-2); }
+.btn-ui--tinted:hover:not(:disabled) { background: color-mix(in srgb, var(--tint) 16%, var(--tint-2)); }
 .icon-btn { width: 32px; height: 32px; color: var(--label-2); }
 .icon-btn.is-active { color: var(--tint-ink); background: var(--tint-2); }
+.icon-btn:hover:not(:disabled) { color: var(--label); }
 :is(.btn-ui,.icon-btn,.back,.seg__opt,.tab,.nav-row,.lib-tile) svg { stroke-width: 1.75; }
 .seg { border-radius: 8px; padding: 2px; background: var(--fill-2); }
 .seg__opt { padding: 6px 12px; font-size: 13px; border-radius: 6px; color: var(--label-2); }
+.seg__opt:not(.is-on):hover { color: var(--label); }
 .seg__opt.is-on { color: var(--label); }
-.seg__thumb { border-radius: 6px; background: var(--bg-2); box-shadow: 0 0 0 1px var(--sep); }
-[data-theme="dark"] .seg__thumb { background: var(--bg-3); }
+.seg__thumb { border-radius: 6px; background: var(--bg-2); box-shadow: 0 1px 2px rgba(20,30,45,.10), 0 0 0 1px var(--sep); }
+/* Dark: the track and page surface are almost the same value, so the selected pill needs a raised, lighter fill. */
+[data-theme="dark"] .seg__thumb { background: #3A4552; box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 0 0 1px #48556590; }
+[data-theme="dark"] .seg__opt { color: var(--label-2); }
+[data-theme="dark"] .seg__opt.is-on { color: var(--label); }
 .input, .select select { border: 1px solid var(--sep); background: var(--bg-2); border-radius: 8px; padding-block: 8px; }
 .input:focus { box-shadow: 0 0 0 2px var(--tint-2); border-color: var(--tint); }
 :focus-visible { outline: 2px solid var(--tint); outline-offset: 3px; }
@@ -77,8 +104,16 @@ kbd { font: 12px var(--mono); border: 1px solid var(--sep); border-bottom-width:
 .tpl { padding: 0; min-height: 0; gap: 0; background: var(--bg-2); color: var(--label); border: 1px solid var(--sep); border-radius: 12px; box-shadow: none; }
 .tpl::after { content: none; }
 .tpl:hover, .proj:hover { border-color: var(--label-3); box-shadow: none; transform: none; }
-.tpl__blank { height: 176px; background: var(--fill-2); color: var(--label-2); }
-.tpl__blank > svg { width: 28px; height: 28px; padding: 0; background: none; border-radius: 0; }
+.tpl__blank { height: 176px; display: flex; align-items: center; justify-content: center; position: relative; background: var(--fill-2); color: var(--label-2); }
+.tpl__blank > svg { width: 26px; height: 26px; padding: 0; background: none; border-radius: 0; }
+/* Blank is not an empty box: a faint wireframe page says "a blank canvas, ready to build" at a glance. */
+.tpl__blank > .tpl-wire { position: absolute; inset: 20px; display: flex; flex-direction: column; gap: 8px; opacity: .55; }
+.tpl-wire i { display: block; border-radius: 4px; background: var(--fill-strong); }
+.tpl-wire i:nth-child(1) { height: 9px; width: 42%; }
+.tpl-wire i:nth-child(2) { height: 34px; width: 100%; margin-top: 4px; }
+.tpl-wire i:nth-child(3) { height: 100%; flex: 1; background: repeating-linear-gradient(135deg, var(--fill-strong) 0 6px, transparent 6px 12px); }
+.tpl__blank > .tpl-blank-mark { position: absolute; bottom: 14px; right: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px 5px 7px; border-radius: 6px; background: var(--bg-2); border: 1px solid var(--sep); color: var(--label-2); font-size: 11px; font-weight: 500; }
+.tpl__blank > .tpl-blank-mark svg { color: var(--tint-ink); }
 .tpl__meta { padding: 16px; gap: 4px; background: var(--bg-2); border-top: 1px solid var(--sep); }
 .tpl__name { font-size: 14px; font-weight: 600; letter-spacing: 0; }
 .tpl__tag { font-size: 13px; line-height: 1.5; opacity: 1; color: var(--label-2); }
@@ -111,7 +146,12 @@ kbd { font: 12px var(--mono); border: 1px solid var(--sep); border-bottom-width:
 .topbar__right { background: none; border-radius: 0; padding: 0; box-shadow: none; }
 .topbar__title strong { font-size: 13px; font-weight: 500; }
 .back { color: var(--label-2); }
-.page-pill, .ws-pill { font-size: 13px; background: var(--fill-2); padding: 6px 8px; }
+.page-pill, .ws-pill { font-size: 13px; background: var(--fill-2); padding: 6px 8px; gap: 6px; }
+.ws-pill { border: 1px solid transparent; }
+.ws-pill:hover { background: var(--fill); }
+.ws-pill:focus-within { border-color: var(--tint); box-shadow: 0 0 0 2px var(--tint-2); }
+.ws-pill__icon { color: var(--label-2); flex: none; }
+.ws-pill__label { font-weight: 500; }
 .sidebar__tabs { padding: 12px; }
 .sidebar__scroll { padding: 4px 12px 24px; }
 .library > .seg--sm { display: flex; background: none; gap: 4px; padding: 0; overflow-x: auto; scrollbar-width: thin; margin: 4px 0; }
@@ -123,8 +163,22 @@ kbd { font: 12px var(--mono); border: 1px solid var(--sep); border-bottom-width:
 .lib-grid { gap: 8px; }
 .sidebar .lib-tile, .lib-tile { background: var(--bg-2); border: 1px solid var(--sep); box-shadow: none; border-radius: 8px; padding: 12px 4px; gap: 8px; }
 .lib-tile:hover { background: var(--fill-2); border-color: var(--label-3); }
-.block-icon { background: var(--fill-2) !important; color: var(--label-2) !important; border-radius: 6px !important; box-shadow: none; }
-.block-icon svg { color: inherit; stroke-width: 1.75; }
+/* Category is information: a soft tinted chip with a tinted-ink glyph, not a saturated square. */
+.block-icon { box-shadow: none; background: var(--fill-2); color: var(--label-2); border-radius: 6px; }
+.block-icon > svg { stroke-width: 1.75; }
+.block-icon[data-cat="element"] { background: color-mix(in srgb, #0A84FF 13%, var(--bg-2)); color: color-mix(in srgb, #0A84FF 62%, #101418); }
+.block-icon[data-cat="layout"] { background: color-mix(in srgb, #AF52DE 13%, var(--bg-2)); color: color-mix(in srgb, #AF52DE 62%, #101418); }
+.block-icon[data-cat="block"] { background: color-mix(in srgb, #FF9F0A 15%, var(--bg-2)); color: color-mix(in srgb, #B45309 88%, #101418); }
+.block-icon[data-cat="component"] { background: color-mix(in srgb, #5E5CE6 13%, var(--bg-2)); color: color-mix(in srgb, #5E5CE6 68%, #101418); }
+.block-icon[data-cat="html"] { background: color-mix(in srgb, #30B0C7 15%, var(--bg-2)); color: color-mix(in srgb, #1B7C8E 82%, #101418); }
+.block-icon[data-cat="code"] { background: color-mix(in srgb, #0A84FF 13%, var(--bg-2)); color: color-mix(in srgb, #1B6FA8 82%, #101418); }
+[data-theme="dark"] .block-icon[data-cat="element"] { background: color-mix(in srgb, #0A84FF 26%, var(--bg-2)); color: #7FB8FF; }
+[data-theme="dark"] .block-icon[data-cat="layout"] { background: color-mix(in srgb, #AF52DE 26%, var(--bg-2)); color: #C98BEA; }
+[data-theme="dark"] .block-icon[data-cat="block"] { background: color-mix(in srgb, #FF9F0A 24%, var(--bg-2)); color: #F6B24E; }
+[data-theme="dark"] .block-icon[data-cat="component"] { background: color-mix(in srgb, #5E5CE6 28%, var(--bg-2)); color: #9A98F0; }
+[data-theme="dark"] .block-icon[data-cat="html"] { background: color-mix(in srgb, #30B0C7 26%, var(--bg-2)); color: #6FCBDD; }
+[data-theme="dark"] .block-icon[data-cat="code"] { background: color-mix(in srgb, #0A84FF 26%, var(--bg-2)); color: #8FD4FF; }
+.layer.is-selected .block-icon { background: rgba(255,255,255,.16); color: #fff; }
 .lib-tile__label { font-weight: 400; font-size: 12px; }
 .lib-ai { display: flex; align-items: center; width: 100%; gap: 12px; margin: 0 0 12px; padding: 12px; border: 1px solid var(--sep); border-radius: 8px; background: var(--fill-2); color: var(--label); text-align: left; cursor: pointer; }
 .lib-ai svg { color: var(--label-2); flex: none; }
@@ -181,7 +235,7 @@ kbd { font: 12px var(--mono); border: 1px solid var(--sep); border-bottom-width:
 .auth__ok { color: var(--green-text); }
 .auth__err { color: var(--red-ink); font-size: 13px; margin: 0; }
 .auth__warn, .auth__note { font-size: 13px; line-height: 1.6; padding: 12px; border-radius: 8px; background: var(--fill-2); margin: 0; }
-.auth__warn { border-left: 2px solid var(--orange); }
+.auth__warn { background: color-mix(in srgb, #FF9F0A 12%, var(--bg-2)); color: var(--label); }
 .auth__go { min-height: 44px; }
 .auth__links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; }
 .auth__link { background: none; border: 0; min-height: 36px; padding: 8px 0; color: var(--tint-ink); font: inherit; font-size: 13px; cursor: pointer; }
@@ -196,9 +250,9 @@ kbd { font: 12px var(--mono); border: 1px solid var(--sep); border-bottom-width:
 .invite-row code { font: 14px var(--mono); }
 .invite-row.is-used code { color: var(--label-3); text-decoration: line-through; }
 @media (max-width: 759px) {
-  .home__bar { padding: calc(12px + env(safe-area-inset-top)) 16px 12px; gap: 8px; flex-wrap: wrap; }
+  .home__bar { padding: calc(12px + env(safe-area-inset-top)) 16px 12px; gap: 8px; flex-wrap: nowrap; }
   .home__brand { font-size: 16px; }
-  .home__bar-actions { gap: 4px; }
+  .home__bar-actions { gap: 4px; flex-wrap: nowrap; }
   .home__bar-actions .btn-ui--md { padding-inline: 12px; }
   .home__main { padding: 24px 16px 32px; }
   .home .large-title { font-size: 28px; }
@@ -215,9 +269,18 @@ kbd { font: 12px var(--mono); border: 1px solid var(--sep); border-bottom-width:
   .chips--wrap { flex-wrap: nowrap; overflow-x: auto; }
   .chips--wrap > * { flex-shrink: 0; }
 }
-@media (max-width: 420px) {
-  .home__bar-actions { width: 100%; flex-wrap: wrap; }
-  .home__bar-actions .acct { margin-left: auto; }
+@media (max-width: 430px) {
+  /* One row: the monogram already names the product, so the wordmark gives way first, not the actions. */
+  .home__brand > span { display: none; }
+  .home__bar-actions { width: auto; flex-wrap: nowrap; margin-left: auto; }
+  .home__bar-actions .acct { margin-left: 0; }
+  /* Support is the least-used action: fold it away before anything else has to shrink. */
+  .home__bar-actions .home__support { display: none; }
+}
+@media (max-width: 360px) {
+  /* New project keeps its primary weight but drops to its icon so Import and Sign in stay reachable. */
+  .home__bar-actions .btn-ui--filled > span { display: none; }
+  .home__bar-actions .btn-ui--filled { padding-inline: 11px; }
 }
 @media (pointer: coarse) {
   .btn-ui--md, .sheet__close, .rule__x { min-height: 44px; }
@@ -231,3 +294,65 @@ kbd { font: 12px var(--mono); border: 1px solid var(--sep); border-bottom-width:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+/* Semantic ink that stays readable on its 12–18% tint: the dark --orange/--purple/--green read as fill, not text. */
+.pill--orange { color: var(--orange-ink); }
+.gate__icon { color: var(--orange-ink); }
+.issue--warning svg { color: var(--orange-ink); }
+.step__warn, .wdb__warn { color: var(--orange-ink); }
+.auth-bar__lock { color: var(--orange-ink); }
+.tone-orange { color: var(--orange-ink); }
+.usage--logic { color: var(--purple-ink); }
+.branch-pill.is-branch, .pill--ai, [data-theme="dark"] .branch-pill.is-branch, [data-theme="dark"] .pill--ai { color: var(--purple-ink); }
+.tone-green { color: var(--green-text); }
+.pill--green { color: var(--green-text); }
+.tone-red, .pill--red { color: var(--red-ink); }
+
+/* Preview tiles: a shimmer until the real render lands, then the content itself (no blank white flash). */
+.live-thumb, .sec-thumb { position: relative; }
+.live-thumb.is-loading, .sec-thumb.is-loading {
+  background: linear-gradient(100deg, var(--fill-2) 30%, var(--fill) 50%, var(--fill-2) 70%);
+  background-size: 220% 100%;
+  animation: thumb-shimmer 1.4s linear infinite;
+}
+.live-thumb iframe, .sec-thumb iframe { opacity: 0; transition: opacity 240ms ease-out; }
+.live-thumb.is-ready iframe, .sec-thumb iframe[data-ready] { opacity: 1; }
+@keyframes thumb-shimmer { from { background-position: 180% 0; } to { background-position: -80% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .live-thumb.is-loading, .sec-thumb.is-loading { animation: none; }
+}
+
+/* Theme colors: the hex is the value, the dot is the preview. Show the dot as a filled chip with a hairline ring
+   so pale colors (white surfaces) stay visible instead of vanishing into the panel. */
+.color-field { padding: 3px 4px 3px 8px; border: 1px solid var(--sep); border-radius: 8px; background: var(--bg-2); gap: 8px; }
+.color-field:hover { border-color: var(--label-3); }
+.color-field__hex { font-size: 12px; color: var(--label-2); }
+.color-field__dot { width: 22px; height: 22px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.06); }
+.color-field:focus-within { border-color: var(--tint); box-shadow: 0 0 0 2px var(--tint-2); }
+/* Presets are a palette, not a grid of empty boxes: the swatch row is the content, the label beneath it. */
+.presets { gap: 8px; padding: 12px; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+.preset__art { height: 52px; border-radius: 8px; padding: 7px; }
+.preset__name { font-size: 12px; color: var(--label-2); }
+.preset.is-on .preset__name { color: var(--label); }
+
+/* Command palette: a dense list where the current row must read as selected, and the empty state stays inside the field. */
+.palette { border-radius: 12px; }
+.palette__list { padding: 6px; overscroll-behavior: contain; }
+.palette__group { padding: 10px 10px 4px; font-size: 11px; font-weight: 600; color: var(--label-2); }
+.palette__item { border-radius: 6px; font-size: 13.5px; min-height: 34px; }
+.palette__item.is-on { background: var(--tint-fill); color: #fff; }
+.palette__item:not(.is-on):hover { background: var(--fill-2); }
+.palette__glyph { width: 20px; height: 20px; border-radius: 5px; }
+.palette__search kbd { font-size: 11px; }
+.palette .empty-note { padding: 20px 12px; font-size: 13px; }
+.palette__list::-webkit-scrollbar { width: 8px; }
+
+/* Menus, sheets and palettes: their own scroll, not the page's. */
+.more__menu, .ctx, .font-picker__list { overscroll-behavior: contain; }
+
+/* Context menu: one dense list; the destructive row must read as destructive, not as a hover fill. */
+.ctx { border-radius: 10px; padding: 4px; }
+.ctx__head { padding: 6px 8px 4px; font-size: 11px; }
+.ctx__item { border-radius: 6px; padding: 7px 8px; font-size: 13px; min-height: 32px; }
+.ctx__item:hover { background: var(--fill); color: var(--label); }
+.ctx__item.danger:hover { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red-ink); }

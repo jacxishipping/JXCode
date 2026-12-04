@@ -61,7 +61,7 @@ export function Library({ onAdded }: { onAdded?: () => void }) {
                 onDragEnd={() => setDrag(null)}
                 onClick={() => { addBlock(`component.instance:${c.id}`); onAdded?.(); }}
               >
-                <span className="block-icon" style={{ background: "#5E5CE6", width: 30, height: 30, borderRadius: 8.4 }}><ComponentIcon size={18} strokeWidth={2.2} color="#fff" /></span>
+                <span className="block-icon" data-cat="component" style={{ width: 30, height: 30, borderRadius: 8 }}><ComponentIcon size={18} strokeWidth={2.2} /></span>
                 <span className="lib-tile__label">{c.name}</span>
               </button>
             ))}

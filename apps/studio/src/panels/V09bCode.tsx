@@ -124,12 +124,12 @@ export function CodeShelf({ q, onAdded }: { q: string; onAdded?: () => void }) {
       <div className="lib-grid">
         {items.map((c) => (
           <button key={c.id} type="button" className="lib-tile" title={`Insert ${c.name}`} data-type={`code.component:${c.id}`} onClick={() => { useStudio.getState().addBlock(`code.component:${c.id}`); onAdded?.(); }}>
-            <span className="block-icon" style={{ background: "#64D2FF", width: 30, height: 30, borderRadius: 8.4 }}><Braces size={18} strokeWidth={2.2} color="#fff" /></span>
+            <span className="block-icon" data-cat="code" style={{ width: 30, height: 30, borderRadius: 8 }}><Braces size={18} strokeWidth={2.2} /></span>
             <span className="lib-tile__label">{c.name}</span>
           </button>
         ))}
         <button type="button" className="lib-tile lib-tile--new" data-type="code.new" title="Write a new React component" onClick={() => newCodeComponent()}>
-          <span className="block-icon" style={{ background: "#8E8E93", width: 30, height: 30, borderRadius: 8.4 }}><Plus size={18} strokeWidth={2.4} color="#fff" /></span>
+          <span className="block-icon" style={{ width: 30, height: 30, borderRadius: 8 }}><Plus size={18} strokeWidth={2.4} /></span>
           <span className="lib-tile__label">New code component</span>
         </button>
       </div>
