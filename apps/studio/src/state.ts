@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { canPublish, cloudSignedIn, onLibraryItems, publishItem, pullFiles, syncLibraries, targetLib, unpublishItem, useLibs } from "./account/libraries.ts";
 import { AB } from "../../../packages/compiler-react/runtime/logic.tsx";
 import { maybeAutoVersion, snapshotOnOpen } from "./versions.ts";
+import { projectRecovery } from "./project-recovery.ts";
+import { trySaveProjects } from "./project-storage.ts";
 import { codeComponentById, htmlLeaf, isSvgRoot, randomStarter, starterPhoto } from "../../../packages/core/src/index.ts";
 import { formNames, addSubmission, removeSubmissions, addOutbox, clearOutbox as clearMail, emailsForForm, addAuthPages, authLayers, setComponentTransition, swapInstance, updateStyle, classFromNode, applyClass, removeClass, renameStyleClass, deleteStyleClass, addStarterTextStyles, addSwatch, updateSwatch, deleteSwatch, updateStyleClass, sectionById,
   createNode, duplicateNode, findNode, insertNode, moveNode, removeNode, updateProps, addPage, removePage,
@@ -116,7 +118,7 @@ export function loadProjects(): SavedProject[] {
   try { return JSON.parse(localStorage.getItem(LS_PROJECTS) || "[]"); } catch { return []; }
 }
 function saveProjects(list: SavedProject[]) {
-  try { localStorage.setItem(LS_PROJECTS, JSON.stringify(list)); } catch { /* storage full */ }
+  try { return trySaveProjects(localStorage, LS_PROJECTS, list); } catch { return false; }
 }
 function loadPrefs(): { appearance: Appearance; viewports: Viewports; realScale: boolean } {
   try { const r = { appearance: "system" as Appearance, ...JSON.parse(localStorage.getItem(LS_PREFS) || "{}") }; return { appearance: r.appearance, viewports: cleanViewports(r.viewports), realScale: r.realScale !== false }; } catch { return { appearance: "system", viewports: defaultViewports(), realScale: true }; }
@@ -735,6 +737,7 @@ export const useStudio = create<StudioState>((set, get) => ({
   },
 
   open(p) {
+    flushSave();
     set({ screen: "editor", project: p, past: [], future: [], pageId: p.pages[0]!.id, selectedId: null, mode: "edit", sheet: null, workspace: "design", dataSel: null, logicSel: null, variantId: "", returnPageId: null, settingsTab: "general", pageSettings: null, editLocale: "", forceState: null,
       device: get().device === "desktop" || get().device === "tablet" || get().device === "phone" ? get().device : "desktop" });
     persist(p);
@@ -1102,7 +1105,11 @@ export const onProjectDeleted = new Set<(id: string) => void>();
 function writeNow(p: Project) {
   const list = loadProjects().filter((x) => x.id !== p.id);
   list.unshift({ id: p.id, name: p.name, updated: Date.now(), project: p });
-  saveProjects(list.slice(0, 50));
+  if (!saveProjects(list.slice(0, 50))) {
+    void projectRecovery.backup(p);
+    return;
+  }
+  void projectRecovery.saved(p);
   onProjectSaved.forEach((fn) => { try { fn(p); } catch { /* cloud is best effort */ } });
 }
 /** A copy that came down from JXCode Cloud: stored locally without echoing back up. */
@@ -1110,7 +1117,8 @@ export function storeLocalProject(p: Project, updated: number): void {
   const list = loadProjects().filter((x) => x.id !== p.id);
   list.push({ id: p.id, name: p.name, updated, project: p });
   list.sort((a, b) => b.updated - a.updated);
-  saveProjects(list.slice(0, 200));
+  if (saveProjects(list.slice(0, 200))) void projectRecovery.saved(p);
+  else void projectRecovery.backup(p);
 }
 export function localProjectMeta(): { id: string; name: string; updated: number }[] { return loadProjects().map(({ id, name, updated }) => ({ id, name, updated })); }
 export function localProject(id: string): Project | undefined { return loadProjects().find((x) => x.id === id)?.project; }
@@ -1125,10 +1133,17 @@ export const persistProject = (p: Project) => persist(p);
 function persist(p: Project) {
   clearTimeout(saveTimer);
   pending = p;
+  projectRecovery.pending(p.id);
   saveTimer = setTimeout(flushSave, 300);
   maybeAutoVersion(p);
 }
-if (typeof window !== "undefined") window.addEventListener("beforeunload", flushSave);
+if (typeof window !== "undefined") window.addEventListener("beforeunload", (event) => {
+  flushSave();
+  if (Object.values(projectRecovery.state.getState().statuses).some((status) => status === "recovering" || status === "failed")) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+});
 
 const pseudoPages = new WeakMap<object, Page>();
 

@@ -74,6 +74,7 @@ import { LiveThumb } from "./panels/SectionThumb.tsx";
 const TEMPLATE_CATS = ["All", ...new Set(TEMPLATES.map((t) => t.category).filter(Boolean) as string[])];
 import { EXPORTABLE, canExport, exportProject } from "./export.ts";
 import { handleShortcut } from "./shortcuts.ts";
+import { ProjectSaveWarning, RecoveryProjects } from "./ui/ProjectRecovery.tsx";
 import { ContextMenu } from "./ui/ContextMenu.tsx";
 import { AuthBar, CmsBar, ComponentBar, ZoomPill } from "./panels/StageBars.tsx";
 import { FindReplace } from "./ui/FindReplace.tsx";
@@ -123,6 +124,7 @@ export default function App() {
           : <motion.div key="editor" className="screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><Editor /></motion.div>}
       </AnimatePresence>
       {acct && acct.onboarded === false && <Onboarding />}
+      <ProjectSaveWarning />
       <McpAskDialog />
       <SignInSheet />
       <AnimatePresence>
@@ -191,6 +193,7 @@ function Home() {
           ))}
         </div>
 
+        <RecoveryProjects />
         <h2 className="section-title">Recent {shown.length > 0 && <span className="count">{shown.length}</span>}</h2>
         {shown.length === 0 ? (
           <div className="home-empty"><LayoutTemplate size={24} /><div><strong>A place for your next idea</strong><p>Start with a template or create a blank project. Your work saves on this device.</p></div></div>

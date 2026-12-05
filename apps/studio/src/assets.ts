@@ -4,6 +4,7 @@ import { ASSET_PREFIX, MAX_ASSET_BYTES, addAsset, addCustomFont, assetIdOf, asse
   type Asset, type Project } from "../../../packages/core/src/index.ts";
 import { newId } from "../../../packages/core/src/walk.ts";
 import { blobKeys, allVersions, deleteBlob, getBlob, putBlob } from "./db.ts";
+import { projectRecovery } from "./project-recovery.ts";
 
 /** Uploaded files in the studio: object URLs for the canvas, uploads, and cleanup. Bytes live in IndexedDB (db.ts). */
 
@@ -120,6 +121,7 @@ export async function gcAssetBlobs(projects: Project[]): Promise<number> {
     const mark = (p: Project) => { for (const a of p.assets ?? []) keep.add(a.id); for (const id of collectAssetRefs(p)) keep.add(id); };
     projects.forEach(mark);
     (await allVersions()).forEach((v) => mark(v.project));
+    projectRecovery.state.getState().copies.forEach((copy) => mark(copy.project));
     let n = 0;
     for (const k of await blobKeys()) if (typeof k === "string" && !keep.has(k)) { await deleteBlob(k); n++; }
     return n;

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { Project } from "../../../packages/core/src/index.ts";
 import { newId } from "../../../packages/core/src/walk.ts";
 import { deleteVersion, listVersions, putVersion, type VersionRec } from "./db.ts";
+import { isRecoveryVersion } from "./project-recovery.ts";
 
 /** Version history: automatic snapshots while you work (every 5 minutes of edits, on open, before a restore) plus named versions you keep. */
 
@@ -15,12 +16,12 @@ const notify = () => useVersionTick.setState((s) => ({ tick: s.tick + 1 }));
 const lastAuto = new Map<string, { at: number; version: number }>();
 
 export async function saveVersion(p: Project, label?: string, auto = !label): Promise<VersionRec | null> {
-  const rec: VersionRec = { id: newId("ver"), projectId: p.id, created: Date.now(), ...(label?.trim() ? { label: label.trim() } : {}), auto, pages: p.pages.length, size: JSON.stringify(p).length, projectVersion: p.version, project: p };
   try {
+    const rec: VersionRec = { id: newId("ver"), projectId: p.id, created: Date.now(), ...(label?.trim() ? { label: label.trim() } : {}), auto, pages: p.pages.length, size: JSON.stringify(p).length, projectVersion: p.version, project: p };
     await putVersion(rec);
     if (auto) {
       lastAuto.set(p.id, { at: rec.created, version: p.version });
-      const autos = (await listVersions(p.id)).filter((v) => v.auto);
+      const autos = (await listVersions(p.id)).filter((v) => v.auto && !isRecoveryVersion(v));
       for (const v of autos.slice(KEEP_AUTO)) await deleteVersion(v.id);
     }
     notify();

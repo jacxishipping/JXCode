@@ -4,10 +4,12 @@ import { DESCRIPTION_MAX, TITLE_MAX, absoluteUrl, addRedirect, pageTitle, remove
 import { Button, Group, Row, Select, Switch, TextInput } from "../ui/kit.tsx";
 import { useStudio } from "../state.ts";
 import { AssetField } from "./Assets.tsx";
+import { ProjectBackupButton } from "../ui/ProjectRecovery.tsx";
 import { SiteStylesheet } from "./V09bParity.tsx";
 import { useAssetSrc } from "../assets.ts";
 import { removeVersion, renameVersion, restoredProject, saveVersion, useVersionTick, versionsOf } from "../versions.ts";
 import type { VersionRec } from "../db.ts";
+import { isRecoveryVersion, projectRecovery, useProjectRecovery } from "../project-recovery.ts";
 
 export const projectSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "site";
 
@@ -119,10 +121,11 @@ const ago = (t: number) => {
 export function VersionSettings() {
   const project = useStudio((s) => s.project)!;
   const tick = useVersionTick((s) => s.tick);
+  const recoveryCopies = useProjectRecovery((state) => state.copies);
   const [list, setList] = useState<VersionRec[] | null>(null);
   const [name, setName] = useState("");
   const [confirm, setConfirm] = useState<string | null>(null);
-  useEffect(() => { let live = true; void versionsOf(project.id).then((v) => { if (live) setList(v); }); return () => { live = false; }; }, [project.id, tick]);
+  useEffect(() => { let live = true; void versionsOf(project.id).then((v) => { if (live) setList(v); }); return () => { live = false; }; }, [project.id, tick, recoveryCopies]);
   const st = useStudio.getState();
   const restore = async (v: VersionRec) => {
     const cur = useStudio.getState().project!;
@@ -136,7 +139,10 @@ export function VersionSettings() {
   };
   return (
     <>
-      <Group title="Save this version" footer="Name the versions you want to keep. Automatic snapshots happen every 5 minutes of editing, when you open the project, and before any restore (the newest 30 are kept).">
+      <Group title="Portable backup" footer="Includes project data and uploaded files available on this device. Restore with Import → Zip file on Projects. Connection credentials stay outside the backup.">
+        <div className="pad"><ProjectBackupButton project={project} /></div>
+      </Group>
+      <Group title="Save this version" footer="Name the versions you want to keep. Automatic snapshots happen every 5 minutes of editing, when you open the project, and before any restore (the newest 30 are kept). Recovery copies update after failed saves and are kept separately.">
         <div className="new-page">
           <TextInput ariaLabel="Version name" value={name} onChange={setName} placeholder="e.g. Before the redesign" />
           <Button kind="filled" size="md" icon={<History size={15} strokeWidth={2.6} />} disabled={!name.trim()} onClick={async () => { const r = await saveVersion(useStudio.getState().project!, name); setName(""); setList(await versionsOf(project.id)); st.flash(r ? `Saved "${r.label}"` : "Couldn't save the version on this device"); }}>Save</Button>
@@ -155,7 +161,7 @@ export function VersionSettings() {
               ? <span className="row-inline"><Button kind="filled" size="sm" onClick={() => void restore(v)}>Restore</Button><Button kind="gray" size="sm" onClick={() => setConfirm(null)}>Cancel</Button></span>
               : <span className="row-inline">
                   <button type="button" className="icon-chip" aria-label={`Restore ${v.label ?? "auto-save"} from ${ago(v.created)}`} title="Restore" onClick={() => setConfirm(v.id)}><RotateCcw size={14} strokeWidth={2.4} /></button>
-                  <button type="button" className="icon-chip danger" aria-label={`Delete version ${v.label ?? ago(v.created)}`} title="Delete" onClick={() => void removeVersion(v.id)}><Trash2 size={13} strokeWidth={2.4} /></button>
+                  <button type="button" className="icon-chip danger" aria-label={`Delete version ${v.label ?? ago(v.created)}`} title="Delete" onClick={() => { if (isRecoveryVersion(v)) void projectRecovery.discard(v.projectId); else void removeVersion(v.id); }}><Trash2 size={13} strokeWidth={2.4} /></button>
                 </span>}
           </div>
         ))}

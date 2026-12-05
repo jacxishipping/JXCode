@@ -1304,7 +1304,8 @@ export function importReact(input: ImportInput): ImportResult {
     const { git: _g, importReport: _r, ...rest } = p0;
     const web = wrenFile.startsWith("web/") ? "web/" : "";
     for (const a of p0.assets ?? []) {
-      const hit = Object.keys(files).find((k) => k.startsWith(`${web}public/`) && k.endsWith(`/${a.name}`)) ?? Object.keys(files).find((k) => k.includes(`/${a.id}`));
+      const backupPath = `${web}public/.jxcode-backup/${encodeURIComponent(a.id)}`;
+      const hit = files[backupPath] ? backupPath : Object.keys(files).find((k) => k.startsWith(`${web}public/`) && k.endsWith(`/${a.name}`)) ?? Object.keys(files).find((k) => k.includes(`/${a.id}`));
       if (hit) assets.push({ path: hit, bytes: files[hit]!, mime: a.mime, ref: `asset:${a.id}` });
     }
     const project: Project = { ...(rest as Project), id: newId("prj"), version: (p0.version ?? 1) + 1 };
