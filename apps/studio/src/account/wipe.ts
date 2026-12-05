@@ -1,13 +1,13 @@
 /**
- * v2.5d Deleting a Wren account deletes everything, on the server and on this device: every project (open, recent,
+ * v2.5d Deleting a JXCode account deletes everything, on the server and on this device: every project (open, recent,
  * branches, versions, files), the profile, the agent's chats + settings + model keys, sharing links, and every
- * connected service (its one-click key is revoked on Wren Connect, its secrets are wiped here).
+ * connected service (its one-click key is revoked on JXCode Connect, its secrets are wiped here).
  */
 
 const KEY = /\bwk_[A-Za-z0-9_-]{16,128}\b/g;
-/** Device settings that aren't account data: light / dark, and which Wren Connect server this device uses. */
+/** Device settings that aren't account data: light / dark, and which JXCode Connect server this device uses. */
 const KEEP = new Set(["nb.prefs.v1", "nb.connectServer"]);
-const OURS = (k: string) => /^(nb\.|wren)/.test(k);
+const OURS = (k: string) => /^(nb\.|jxcode)/.test(k);
 
 /** Every one-click connection key this device holds (in connection secrets, Git + Google sign-ins, anything else). */
 export async function deviceVaultKeys(): Promise<string[]> {
@@ -17,7 +17,7 @@ export async function deviceVaultKeys(): Promise<string[]> {
   for (const k of Object.keys(localStorage)) {
     if (!OURS(k)) continue;
     grab(localStorage.getItem(k));
-    const m = /^wren\.vault\.(.+)$/.exec(k);
+    const m = /^jxcode\.vault\.(.+)$/.exec(k);
     if (m) grab(JSON.stringify(await vaultGetAll(m[1]!).catch(() => ({}))));
   }
   return [...keys];
@@ -40,7 +40,7 @@ function clearDb(name: string): Promise<void> {
   });
 }
 
-/** Everything Wren keeps in this browser goes (except light / dark and the Connect server address). */
+/** Everything JXCode keeps in this browser goes (except light / dark and the Connect server address). */
 export async function wipeDevice(): Promise<void> {
   let prefs: string | null = null;
   try { const p = JSON.parse(localStorage.getItem("nb.prefs.v1") || "{}") as { appearance?: string }; prefs = p.appearance ? JSON.stringify({ appearance: p.appearance }) : null; } catch { /* none */ }
@@ -48,7 +48,7 @@ export async function wipeDevice(): Promise<void> {
   localStorage.removeItem("nb.prefs.v1");
   if (prefs) localStorage.setItem("nb.prefs.v1", prefs);
   for (const k of Object.keys(sessionStorage)) if (OURS(k)) sessionStorage.removeItem(k);
-  const names = new Set(["nb.store.v1", "wren-agent", "wren-vault"]);
+  const names = new Set(["nb.store.v1", "jxcode-agent", "jxcode-vault"]);
   try { for (const d of (await indexedDB.databases?.()) ?? []) if (d.name && OURS(d.name)) names.add(d.name); } catch { /* older browsers: the known ones */ }
   await Promise.all([...names].map(clearDb));
   try { for (const c of await caches.keys()) if (OURS(c)) await caches.delete(c); } catch { /* no CacheStorage */ }

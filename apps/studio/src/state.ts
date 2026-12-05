@@ -50,7 +50,7 @@ export const deviceWidth = (p: Project | null | undefined, d: Device) => (isFami
 export const deviceHeight = (p: Project | null | undefined, d: Device) => useStudio.getState().viewports[isFamily(d) ? d : deviceFamily(p, d)].h;
 
 
-// ---- v2.5f shared library (Wren Cloud when signed in) ----
+// ---- v2.5f shared library (JXCode Cloud when signed in) ----
 function insertItem(item: LibraryItem) {
   const st = useStudio.getState();
   if (!st.project) return;
@@ -686,7 +686,7 @@ export const useStudio = create<StudioState>((set, get) => ({
     const hit = findNode(get().project!, id);
     if (!hit) return;
     clipboard = structuredClone(hit.node);
-    try { void navigator.clipboard?.writeText(JSON.stringify({ wren: 1, node: hit.node })); } catch { /* clipboard blocked */ }
+    try { void navigator.clipboard?.writeText(JSON.stringify({ jxcode: 1, node: hit.node })); } catch { /* clipboard blocked */ }
     get().flash(`Copied ${coreRegistry.get(hit.node.type)?.label ?? "layer"}`);
   },
   cut(id) { get().copy(id); get().remove(id); },
@@ -1022,11 +1022,11 @@ function seedNode(type: string, project: Project): Node {
     }
     case "html.element": return createNode(type, { props: { tag: "div", attrs: {}, text: "HTML element" } });
     case "html.svg": return createNode(type, { children: [
-      createNode("html.element", { props: { tag: "defs", attrs: {}, text: "" }, children: [createNode("html.element", { props: { tag: "linearGradient", attrs: { id: "wren-g", x1: "0", y1: "0", x2: "1", y2: "1" }, text: "" }, children: [
+      createNode("html.element", { props: { tag: "defs", attrs: {}, text: "" }, children: [createNode("html.element", { props: { tag: "linearGradient", attrs: { id: "jxcode-g", x1: "0", y1: "0", x2: "1", y2: "1" }, text: "" }, children: [
         createNode("html.element", { props: { tag: "stop", attrs: { offset: "0", "stop-color": "#0A84FF" }, text: "" } }),
         createNode("html.element", { props: { tag: "stop", attrs: { offset: "1", "stop-color": "#AF52DE" }, text: "" } }),
       ] })] }),
-      createNode("html.element", { props: { tag: "circle", attrs: { cx: "60", cy: "60", r: "52", fill: "url(#wren-g)" }, text: "" } }),
+      createNode("html.element", { props: { tag: "circle", attrs: { cx: "60", cy: "60", r: "52", fill: "url(#jxcode-g)" }, text: "" } }),
     ] });
     case "block.navbar": return createNode(type, { props: { brand: project.name, links: routes } });
     case "block.footer": return createNode(type, { props: { brand: project.name, text: "Made with JXCode", links: routes } });
@@ -1096,7 +1096,7 @@ function seedNode(type: string, project: Project): Node {
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let pending: Project | null = null;
-/** Wren Cloud (v1.0g) listens here: every local save is queued for upload when signed in. */
+/** JXCode Cloud (v1.0g) listens here: every local save is queued for upload when signed in. */
 export const onProjectSaved = new Set<(p: Project) => void>();
 export const onProjectDeleted = new Set<(id: string) => void>();
 function writeNow(p: Project) {
@@ -1105,7 +1105,7 @@ function writeNow(p: Project) {
   saveProjects(list.slice(0, 50));
   onProjectSaved.forEach((fn) => { try { fn(p); } catch { /* cloud is best effort */ } });
 }
-/** A copy that came down from Wren Cloud: stored locally without echoing back up. */
+/** A copy that came down from JXCode Cloud: stored locally without echoing back up. */
 export function storeLocalProject(p: Project, updated: number): void {
   const list = loadProjects().filter((x) => x.id !== p.id);
   list.push({ id: p.id, name: p.name, updated, project: p });

@@ -1,5 +1,5 @@
 /**
- * v2.2a Wren Agent, the loop: model → tool calls → Wren's own tools (the same ones outside agents use over MCP)
+ * v2.2a JXCode Agent, the loop: model → tool calls → Wren's own tools (the same ones outside agents use over MCP)
  * → results back → … until the model answers in words, the person stops it, or the turn budget runs out.
  * Pure: the model and the tools come in as functions, so the loop is tested without a browser.
  */
@@ -94,7 +94,7 @@ export async function runAgent(history: Msg[], o: LoopOpts): Promise<void> {
   }
 }
 
-/** What Wren tells the model about itself. */
+/** What JXCode tells the model about itself. */
 export function systemPrompt(o: { projectName: string; instructions?: string; vision: boolean; extra?: string }): string {
   return [
     `You are JXCode Agent, built into JXCode, a visual builder for websites and native iOS + Android apps. You work on the person's open project "${o.projectName}" through JXCode's tools; every edit you make is one undo step they can take back.`,

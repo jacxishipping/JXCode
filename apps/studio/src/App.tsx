@@ -7,7 +7,7 @@ import { ImportReportSheet, ImportSheet, VerifySheet } from "./panels/ImportShee
 import { JXCodeMark } from "./ui/brand.tsx";
 import { AccountChip, CloudProjects, SharedProjects } from "./account/AccountChip.tsx";
 import { SignInSheet } from "./account/SignInSheet.tsx";
-import { signInToWren, useSignIn } from "./account/cloud.ts";
+import { signInToJxcode, useSignIn } from "./account/cloud.ts";
 import { ShareSheet } from "./account/ShareSheet.tsx";
 import { PeerStack } from "./account/Peers.tsx";
 import { CommentsSheet, openComments, openThreads } from "./panels/Comments.tsx";
@@ -112,7 +112,7 @@ export default function App() {
   const view = useAccount((s) => s.view);
   useEffect(() => { const on = (e: KeyboardEvent) => handleShortcut(e); window.addEventListener("keydown", on); return () => window.removeEventListener("keydown", on); }, []);
   // v2.8a: an invite link (?invite=…) opens sign-up straight away.
-  useEffect(() => { if (!useAccount.getState().user && useSignIn.getState().invite) void signInToWren("signup"); }, []);
+  useEffect(() => { if (!useAccount.getState().user && useSignIn.getState().invite) void signInToJxcode("signup"); }, []);
   return (
     <>
       <AnimatePresence mode="wait" initial={false}>
@@ -537,7 +537,7 @@ function Editor() {
                 [UsersRound, "#30D158", "Users", project.auth?.enabled ? `${project.auth.providers.length} sign-in options · ${project.auth.roles.length} roles` : "Sign-in is off", () => st.setWorkspace("users")],
                 [ShoppingBag, "#C9733C", "Store", project.store ? `${project.store.products.length} products · ${project.store.payments.length} payment${project.store.payments.length === 1 ? "" : "s"}` : "Products, cart, checkout", () => st.setWorkspace("store")],
                 [Plug, "#3B6E8F", "Integrations", project.integrations.length ? `${project.integrations.length} connected` : "APIs, analytics, webhooks", () => st.setWorkspace("integrations")],
-                [BarChart3, "#0A84FF", "Analytics", (project.analytics?.experiments ?? []).some((e) => e.status === "running") ? "A/B test running" : project.analytics?.wren ? "Visitors, events, A/B tests" : "Visitors + A/B tests", () => st.setWorkspace("analytics")],
+                [BarChart3, "#0A84FF", "Analytics", (project.analytics?.experiments ?? []).some((e) => e.status === "running") ? "A/B test running" : project.analytics?.jxcode ? "Visitors, events, A/B tests" : "Visitors + A/B tests", () => st.setWorkspace("analytics")],
                 [Bot, "#E4714A", "Agents", agentStatus === "live" ? `Sharing · ${agentConns} agent${agentConns === 1 ? "" : "s"}` : "Claude, Cursor, VS Code (MCP)", () => st.setWorkspace("agents")],
                 [Puzzle, "#AF52DE", "Plugins", pluginCount ? `${pluginCount} on` : "Panels, blocks, agent tools, exports", () => st.setWorkspace("plugins")],
                 [CircleAlert, errorCount ? "#FF3B30" : "#34C759", "Issues", errorCount ? `${errorCount} to fix` : "All good", () => st.setSheet("issues")],

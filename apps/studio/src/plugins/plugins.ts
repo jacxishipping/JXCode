@@ -21,7 +21,7 @@ export type PluginSource = "gallery" | "file" | "url" | "dev" | "market";
 export interface Installed { manifest: PluginManifest; enabled: boolean; granted: string[]; source: PluginSource; installedAt: number; url?: string }
 export interface LogLine { at: number; plugin: string; level: "info" | "warn" | "error"; text: string }
 
-const KEY = "wren.plugins.v1";
+const KEY = "jxcode.plugins.v1";
 const DATA = (id: string) => `wren.plugin.data.${id}`;
 const MAX_STORE = 1_000_000;
 
@@ -113,7 +113,7 @@ const theme = () => (document.documentElement.dataset.theme === "dark" ? "dark" 
 function hostDiv() {
   if (hostEl && hostEl.isConnected) return hostEl;
   hostEl = document.createElement("div");
-  hostEl.id = "wren-plugin-workers";
+  hostEl.id = "jxcode-plugin-workers";
   hostEl.setAttribute("aria-hidden", "true");
   hostEl.style.cssText = "position:fixed;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;left:-9999px;top:0";
   document.body.appendChild(hostEl);
@@ -156,7 +156,7 @@ function stopWorker(plugin: string) {
 export function restart(plugin: string) {
   stopWorker(plugin);
   startWorker(plugin);
-  window.dispatchEvent(new CustomEvent("wren-plugin-reload", { detail: plugin }));
+  window.dispatchEvent(new CustomEvent("jxcode-plugin-reload", { detail: plugin }));
 }
 export function syncWorkers() {
   if (typeof document === "undefined") return;

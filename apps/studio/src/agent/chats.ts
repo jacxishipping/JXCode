@@ -1,5 +1,5 @@
 /**
- * v2.4b: Wren Agent chats are kept on this device (IndexedDB), per project, so they survive reloads and you can go
+ * v2.4b: JXCode Agent chats are kept on this device (IndexedDB), per project, so they survive reloads and you can go
  * back to an older one. What's shown (bubbles, pictures, tool rows) and what the model remembers (its history) are
  * saved together; pictures older than the last few turns are left out of the model's copy to keep it light.
  */
@@ -10,7 +10,7 @@ export interface SavedChat<Item = unknown> {
   items: Item[]; history: Msg[];
   usage: { input: number; output: number; cached: number };
 }
-const NAME = "wren-agent", STORE = "chats";
+const NAME = "jxcode-agent", STORE = "chats";
 let dbp: Promise<IDBDatabase> | null = null;
 function open(): Promise<IDBDatabase> {
   dbp ??= new Promise((resolve, reject) => {

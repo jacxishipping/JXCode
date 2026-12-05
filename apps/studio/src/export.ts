@@ -132,7 +132,7 @@ async function renderAppImages(project: Project, images: AppImage[], notes: stri
 }
 
 /** Everything in the zip: generated code, uploaded files, WebP copies for big photos, icons from the favicon. */
-/** v1.1n: a plain HTML / CSS site (any project's website, no build step): pages, styles.css, wren.js, assets. */
+/** v1.1n: a plain HTML / CSS site (any project's website, no build step): pages, styles.css, jxcode.js, assets. */
 export async function buildHtmlExport(project: Project): Promise<{ zip: Uint8Array; files: string[]; slug: string; notes: string[] }> {
   const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "site";
   const paths = assetPaths(project);
@@ -196,7 +196,7 @@ export async function exportHtml(project: Project) {
 /** The framework a TypeScript project exports as (React unless Settings → Export picks Vue, Svelte or Angular). */
 export const frameworkOf = (p: Project): Framework | null => (p.targets.language === "typescript" && (p.targets.framework === "vue" || p.targets.framework === "svelte" || p.targets.framework === "angular") ? p.targets.framework : null);
 
-/** v1.1o: a Vue, Svelte or Angular project (pages as components + routes, Wren's site runtime, public/assets). */
+/** v1.1o: a Vue, Svelte or Angular project (pages as components + routes, JXCode's site runtime, public/assets). */
 /**
  * A React / Vue / Svelte / Angular project only runs after `npm install && npm run dev`: opened straight from the
  * folder its index.html is blank. So the zip also carries the finished site in preview/ (plain HTML, opens with a
@@ -246,7 +246,7 @@ export async function exportFramework(project: Project, fw: Framework) {
   } catch (e) { flash(`Export failed: ${(e as Error).message}`); }
 }
 
-/** v1.1p: the website + its own server (Python, PHP, Go, Java): site/, wren-server.json, the server, .env for one-click keys. */
+/** v1.1p: the website + its own server (Python, PHP, Go, Java): site/, jxcode-server.json, the server, .env for one-click keys. */
 export async function buildServerExport(project: Project, lang: ServerLang): Promise<{ zip: Uint8Array; files: string[]; slug: string; notes: string[] }> {
   const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "site";
   const notes: string[] = [];
@@ -254,12 +254,12 @@ export async function buildServerExport(project: Project, lang: ServerLang): Pro
   let connectUrl = "";
   for (const c of project.integrations) {
     if (c.api?.auth !== "connect") continue;
-    const key = (await vaultGet(project.id, c.id)).WREN_KEY;
+    const key = (await vaultGet(project.id, c.id)).JXCODE_KEY;
     if (!key) { notes.push(`${connectionName(c)} isn't connected yet`); continue; }
     connectUrl ||= c.config.connectUrl ?? "";
-    env.push(`${envPrefix(project, c)}_WREN_KEY=${key}`);
+    env.push(`${envPrefix(project, c)}_JXCODE_KEY=${key}`);
   }
-  if (env.length) { env.unshift(`WREN_CONNECT_URL=${connectUrl || connectBase()}`); notes.push("One-click keys are already in .env"); }
+  if (env.length) { env.unshift(`JXCODE_CONNECT_URL=${connectUrl || connectBase()}`); notes.push("One-click keys are already in .env"); }
   const site = buildServerSite(project, lang, env);
   notes.push(...site.notes);
   const paths = assetPaths(project);
@@ -326,10 +326,10 @@ export async function buildExport(input: Project): Promise<{ zip: Uint8Array; fi
   let connectUrl = "";
   for (const c of project.integrations) {
     if (c.api?.auth !== "connect") continue;
-    const key = (await vaultGet(project.id, c.id)).WREN_KEY;
+    const key = (await vaultGet(project.id, c.id)).JXCODE_KEY;
     if (!key) { notes.push(`${connectionName(c)} isn't connected yet`); continue; }
     connectUrl ||= c.config.connectUrl ?? "";
-    local.push(`${envPrefix(project, c)}_WREN_KEY=${key}`);
+    local.push(`${envPrefix(project, c)}_JXCODE_KEY=${key}`);
   }
   // One-click Supabase for the store: its server key goes straight into .env.local (fetched now, never saved in the project).
   try { local.push(...(await supabaseServerEnv(project))); } catch (e) { notes.push(`Couldn't get the Supabase server key: ${(e as Error).message}`); }
@@ -339,7 +339,7 @@ export async function buildExport(input: Project): Promise<{ zip: Uint8Array; fi
     try { if (await setupPushTable(project)) notes.push("Push tokens are kept in your Supabase project"); } catch (e) { notes.push(`Couldn't set up the push table in Supabase: ${(e as Error).message}`); }
   }
   if (local.length) {
-    files[".env.local"] = ["# Filled in by Wren for your one-click connections. Copy these into your host's env vars when you deploy.", "# They're keys to your accounts: keep this file private (it's in .gitignore).", `WREN_CONNECT_URL=${connectUrl}`, ...local, ""].join("\n");
+    files[".env.local"] = ["# Filled in by JXCode for your one-click connections. Copy these into your host's env vars when you deploy.", "# They're keys to your accounts: keep this file private (it's in .gitignore).", `JXCODE_CONNECT_URL=${connectUrl}`, ...local, ""].join("\n");
     notes.push("One-click keys are already in .env.local");
   }
   (window as unknown as { __lastEnvLocal?: string }).__lastEnvLocal = files[".env.local"] ?? "";
@@ -422,13 +422,13 @@ export async function buildExport(input: Project): Promise<{ zip: Uint8Array; fi
 }
 
 /** Test hook: the app pictures an export would contain (path → PNG width × height). */
-(window as unknown as { __wrenAppImages?: (p: Project) => Promise<Record<string, number>> }).__wrenAppImages = async (p: Project) => {
+(window as unknown as { __jxcodeAppImages?: (p: Project) => Promise<Record<string, number>> }).__jxcodeAppImages = async (p: Project) => {
   (window as unknown as { __lastAppImages?: Record<string, number> }).__lastAppImages = {};
   await buildExport(p);
   return (window as unknown as { __lastAppImages?: Record<string, number> }).__lastAppImages ?? {};
 };
 /** Test hook: build an export and return its .env.local (no download). */
-(window as unknown as { __wrenBuildExport?: (p: Project) => Promise<string> }).__wrenBuildExport = async (p: Project) => { await buildExport(p); return (window as unknown as { __lastEnvLocal?: string }).__lastEnvLocal ?? ""; };
+(window as unknown as { __jxcodeBuildExport?: (p: Project) => Promise<string> }).__jxcodeBuildExport = async (p: Project) => { await buildExport(p); return (window as unknown as { __lastEnvLocal?: string }).__lastEnvLocal ?? ""; };
 
 export async function exportProject(project: Project) {
   const flash = useStudio.getState().flash;
@@ -462,16 +462,16 @@ export async function exportProject(project: Project) {
 }
 
 /** Test hook: the plain HTML site's text files (path → contents). */
-(window as unknown as { __wrenHtmlSite?: (p: Project) => Record<string, string> }).__wrenHtmlSite = (p: Project) => buildHtmlSite(p).files;
+(window as unknown as { __jxcodeHtmlSite?: (p: Project) => Record<string, string> }).__jxcodeHtmlSite = (p: Project) => buildHtmlSite(p).files;
 /** Test hook: a framework project's text files. */
-(window as unknown as { __wrenFrameworkSite?: (p: Project, fw: Framework) => Record<string, string> }).__wrenFrameworkSite = (p: Project, fw: Framework) => {
+(window as unknown as { __jxcodeFrameworkSite?: (p: Project, fw: Framework) => Record<string, string> }).__jxcodeFrameworkSite = (p: Project, fw: Framework) => {
   const site = buildFrameworkSite(p, fw);
   const w = window as unknown as { __lastFrameworkNotes?: Record<string, string[]> };
   (w.__lastFrameworkNotes ??= {})[fw] = site.notes;
   return site.files;
 };
 /** Test hook: a server export's text files. */
-(window as unknown as { __wrenServerSite?: (p: Project, lang: ServerLang) => Record<string, string> }).__wrenServerSite = (p: Project, lang: ServerLang) => buildServerSite(p, lang).files;
+(window as unknown as { __jxcodeServerSite?: (p: Project, lang: ServerLang) => Record<string, string> }).__jxcodeServerSite = (p: Project, lang: ServerLang) => buildServerSite(p, lang).files;
 
 /** Test hook: the JavaScript (React) export's files for a project (no download). */
-(window as unknown as { __wrenJsFiles?: (p: Project) => Record<string, string> }).__wrenJsFiles = (p: Project) => toJavaScript(compileReact(p).files).files;
+(window as unknown as { __jxcodeJsFiles?: (p: Project) => Record<string, string> }).__jxcodeJsFiles = (p: Project) => toJavaScript(compileReact(p).files).files;

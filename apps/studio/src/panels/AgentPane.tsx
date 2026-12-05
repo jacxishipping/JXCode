@@ -10,7 +10,7 @@ import { makesImages } from "../agent/llm.ts";
 import { assetRef, updateProps, updateStyle } from "../../../../packages/core/src/index.ts";
 import { fromFile, type Pic } from "../agent/images.ts";
 
-/** v2.2a Wren Agent: a docked chat (a sheet on phones) where your own model builds with Wren's tools. */
+/** v2.2a JXCode Agent: a docked chat (a sheet on phones) where your own model builds with Wren's tools. */
 export function AgentPane({ onClose }: { onClose: () => void }) {
   const project = useStudio((s) => s.project);
   const { settings, hasKey, running, chats } = useAgent();

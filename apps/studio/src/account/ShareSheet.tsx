@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { Link2, Trash2, UserPlus, Users } from "lucide-react";
 import { Button, Select, Sheet } from "../ui/kit.tsx";
 import { useStudio } from "../state.ts";
-import { avatarOf, pushNow, shareAdd, shareList, shareRemove, sharedInfo, signInToWren, useAccount, type ShareMember, type ShareRole } from "./cloud.ts";
+import { avatarOf, pushNow, shareAdd, shareList, shareRemove, sharedInfo, signInToJxcode, useAccount, type ShareMember, type ShareRole } from "./cloud.ts";
 
 /**
- * v1.3a: share a project with other Wren accounts by email. Viewers can open it, editors change it, admins also manage
- * people. Invites wait for people who haven't signed in to Wren yet: the project shows up under "Shared with you" on
+ * v1.3a: share a project with other JXCode accounts by email. Viewers can open it, editors change it, admins also manage
+ * people. Invites wait for people who haven't signed in to JXCode yet: the project shows up under "Shared with you" on
  * their Home as soon as they do.
  */
 const ROLE_OPTS = [{ value: "viewer", label: "Can view" }, { value: "editor", label: "Can edit" }, { value: "admin", label: "Admin" }];
@@ -48,7 +48,7 @@ export function ShareSheet() {
       {!user ? (
         <div className="share pad">
           <p className="hint">Sign in to JXCode to work on this project with other people.</p>
-          <Button kind="filled" onClick={() => void signInToWren()}>Sign in</Button>
+          <Button kind="filled" onClick={() => void signInToJxcode()}>Sign in</Button>
         </div>
       ) : (
         <div className="share" data-share>

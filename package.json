@@ -18,19 +18,21 @@
     "node": ">=22.18"
   },
   "dependencies": {
+    "@ui-sdk/core": "^0.1.0-beta.24",
+    "@ui-sdk/react": "^0.1.0-beta.24",
+    "acorn": "8.19.0",
+    "acorn-jsx": "5.3.2",
+    "fflate": "0.8.3",
+    "framer-motion": "13.5.0",
+    "lucide-react": "0.577.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "framer-motion": "13.5.0",
-    "zustand": "5.0.16",
-    "lucide-react": "0.577.0",
-    "fflate": "0.8.3",
-    "acorn": "8.19.0",
-    "acorn-jsx": "5.3.2"
+    "zustand": "5.0.16"
   },
   "devDependencies": {
     "esbuild": "0.27.2",
-    "typescript": "5.6.3",
-    "playwright": "1.58.2"
+    "playwright": "1.58.2",
+    "typescript": "5.6.3"
   },
   "license": "SEE LICENSE IN NOTICE",
   "description": "JXCode: a visual website and app builder. Based on Wren by Osian Enterprise.",

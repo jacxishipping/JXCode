@@ -7,7 +7,7 @@ import { demoAdapter } from "../../../../packages/compiler-react/runtime/auth-co
 
 /**
  * v1.1n plain HTML export, part 1: every page (every CMS item, every language) drawn once with the same renderer
- * the canvas + Preview use, as static markup. wren.js then brings the motion, widgets, forms + logic back.
+ * the canvas + Preview use, as static markup. jxcode.js then brings the motion, widgets, forms + logic back.
  */
 export interface StaticRoute { path: string; page: Page; item: Record<string, unknown> | null; lang: string; dir: "ltr" | "rtl"; html: string; ids?: string[]; rows?: Record<string, unknown[]> }
 

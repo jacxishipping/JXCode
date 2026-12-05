@@ -13,7 +13,7 @@ import {
 } from "../plugins/plugins.ts";
 import { GALLERY } from "../plugins/gallery.gen.ts";
 import { checkMarketUpdates, marketFetch, marketList, myPlugins, publishPlugin, removeFromMarket, reportPlugin, yankVersion, marketGet, type Listing, type ListingFull } from "../plugins/market.ts";
-import { signInToWren, useAccount } from "../account/cloud.ts";
+import { signInToJxcode, useAccount } from "../account/cloud.ts";
 
 /**
  * v1.0o Plugins workspace: what's installed (with each plugin's panels), the Wren plugin gallery, install from a
@@ -427,7 +427,7 @@ function MarketGroup({ ins }: { ins: Installed }) {
   const canPublish = ins.source !== "market" || !!mine;
   return (
     <Group title="Marketplace" footer={canPublish ? "People using this JXCode server can find and install your plugins after reviewing their permissions." : undefined}>
-      {!user ? <Row label="Sign in to JXCode to publish or report plugins"><Button kind="gray" size="sm" onClick={() => void signInToWren()}>Sign in</Button></Row> : <>
+      {!user ? <Row label="Sign in to JXCode to publish or report plugins"><Button kind="gray" size="sm" onClick={() => void signInToJxcode()}>Sign in</Button></Row> : <>
         {canPublish && (published ? <Row label={`${m.version} is published${published.yanked ? " (yanked)" : ""}`}><span className="hint">Bump the version to publish changes</span></Row> : <>
           <Row label="What's new" stack><TextInput ariaLabel="Release notes" value={notes} onChange={setNotes} placeholder="Optional: shown with this version" /></Row>
           <Row><Button size="sm" icon={<UploadCloud size={13} strokeWidth={2.6} />} disabled={busy} onClick={() => void act(async () => { const r = await publishPlugin(m, notes); setNotes(""); return r.created ? `Published ${m.name} ${r.version} as @${user.username ?? ""}` : `Published ${r.version}`; })} >{busy ? "Publishing…" : mine ? `Publish ${m.version}` : "Publish to the marketplace"}</Button></Row>

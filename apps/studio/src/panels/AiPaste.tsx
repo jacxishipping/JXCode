@@ -4,13 +4,13 @@ import { createProject, type Node, type Project } from "../../../../packages/cor
 import { Button, TextInput } from "../ui/kit.tsx";
 import { ComingSoon } from "../ui/ComingSoon.tsx";
 import { useStudio } from "../state.ts";
-import { signInToWren } from "../account/cloud.ts";
+import { signInToJxcode } from "../account/cloud.ts";
 import { checkAi, convertReact, useAi, type Progress } from "../ai/wren-ai.ts";
 import { useOwn } from "../ai/own-model.ts";
 import { OwnModelRow } from "./OwnModelRow.tsx";
 
 /**
- * v2.0d: React → layers with Wren AI. Paste a component (or a whole page) and get real Wren blocks: sections,
+ * v2.0d: React → layers with JXCode AI. Paste a component (or a whole page) and get real Wren blocks: sections,
  * headings, buttons, grids, ready for the native app too. Code components from an import can do the same.
  */
 export function AiStatus() {
@@ -19,7 +19,7 @@ export function AiStatus() {
   useEffect(() => { void checkAi(); }, [own]);
   if (own) return <span className="pill pill--ai" data-ai="own"><Sparkles size={11} strokeWidth={2.6} /> {own}</span>;
   if (state === "on") return <span className="pill pill--ai" data-ai="on">JXCode AI</span>;
-  if (state === "signed-out") return <button type="button" className="link-btn" data-ai="signed-out" onClick={() => void signInToWren().then(() => checkAi(true))}>Sign in to use JXCode AI</button>;
+  if (state === "signed-out") return <button type="button" className="link-btn" data-ai="signed-out" onClick={() => void signInToJxcode().then(() => checkAi(true))}>Sign in to use JXCode AI</button>;
   if (state === "unknown") return null;
   return <ComingSoon title="JXCode AI is not configured on this server" />;
 }
@@ -66,7 +66,7 @@ export function AiPasteSheetBody({ onDone }: { onDone: () => void }) {
 }
 
 /**
- * v2.7.5: the same converter from the home screen's Import button. Wren AI converts first (the sheet shows the
+ * v2.7.5: the same converter from the home screen's Import button. JXCode AI converts first (the sheet shows the
  * progress), then a new project opens with the result as real layers.
  */
 export function AiImportPane({ onDone }: { onDone: () => void }) {

@@ -3,7 +3,7 @@ import { Cloud, CloudOff, KeyRound, LogOut, RefreshCw, Ticket, UserRound, Users 
 import { InvitesModal, PasswordModal } from "./SignInSheet.tsx";
 import { Button } from "../ui/kit.tsx";
 import { useStudio } from "../state.ts";
-import { avatarOf, openFromCloud, openShared, signInToWren, signOutOfWren, syncAll, useAccount } from "./cloud.ts";
+import { avatarOf, openFromCloud, openShared, signInToJxcode, signOutOfJxcode, syncAll, useAccount } from "./cloud.ts";
 
 const STATUS: Record<string, string> = { "signing-in": "Signing in…", syncing: "Syncing…", synced: "Synced", offline: "Offline: saved on this device", error: "Couldn't sync" };
 
@@ -15,7 +15,7 @@ export function AccountChip() {
   if (!user) {
     return (
       <span className="acct">
-        <Button kind="tinted" size="md" disabled={status === "signing-in"} onClick={() => void signInToWren()}>{status === "signing-in" ? "Signing in…" : "Sign in"}</Button>
+        <Button kind="tinted" size="md" disabled={status === "signing-in"} onClick={() => void signInToJxcode()}>{status === "signing-in" ? "Signing in…" : "Sign in"}</Button>
         {error && <span className="acct__err" role="alert" title={error}>{error}</span>}
       </span>
     );
@@ -36,8 +36,8 @@ export function AccountChip() {
           <Button kind="tinted" size="sm" icon={<RefreshCw size={13} />} onClick={() => void syncAll()}>Sync now</Button>
           <Button kind="tinted" size="sm" icon={<Ticket size={13} />} onClick={() => { setOpen(false); setModal("invites"); }}>Invite friends</Button>
           {user.id && <Button kind="gray" size="sm" icon={<KeyRound size={13} />} onClick={() => { setOpen(false); setModal("password"); }}>Change password</Button>}
-          <Button kind="gray" size="sm" icon={<LogOut size={13} />} onClick={() => { setOpen(false); void signOutOfWren(); }}>Sign out</Button>
-          <button type="button" className="acct__link" onClick={() => void signOutOfWren(true)}>Sign out on every device</button>
+          <Button kind="gray" size="sm" icon={<LogOut size={13} />} onClick={() => { setOpen(false); void signOutOfJxcode(); }}>Sign out</Button>
+          <button type="button" className="acct__link" onClick={() => void signOutOfJxcode(true)}>Sign out on every device</button>
         </div>
       )}
       <InvitesModal open={modal === "invites"} onClose={() => setModal("")} />

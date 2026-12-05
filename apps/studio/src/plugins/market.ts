@@ -31,7 +31,7 @@ export async function marketFetch(id: string, version = "latest"): Promise<{ man
     const r = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" });
     if (!r.ok) return { problems: [((await r.json().catch(() => ({}))) as { message?: string }).message ?? `The marketplace answered ${r.status}`], url };
     const text = await r.text();
-    const want = r.headers.get("X-Wren-Sha256");
+    const want = r.headers.get("X-JXCode-Sha256");
     if (!want || want !== (await sha256(text))) return { problems: ["The download doesn't match the marketplace's fingerprint, so it wasn't installed"], url };
     const out = parsePlugin(text);
     if (out.manifest && out.manifest.id !== id) return { problems: ["The marketplace sent a different plugin"], url };

@@ -1,6 +1,6 @@
 /**
- * v2.2a Wren Agent in the studio: your own model (OpenRouter sign-in, a key, or a model on this computer) driving
- * Wren's own tools, the same ones Claude / Cursor use over MCP. Edits land as normal undo steps with a toast.
+ * v2.2a JXCode Agent in the studio: your own model (OpenRouter sign-in, a key, or a model on this computer) driving
+ * JXCode's own tools, the same ones Claude / Cursor use over MCP. Edits land as normal undo steps with a toast.
  * Keys live in this device's vault (AES-GCM, never in the project); settings + skills in localStorage.
  */
 import { create } from "zustand";
@@ -38,13 +38,13 @@ export interface AgentSettings {
   bases?: Record<string, string>; models?: Record<string, string>; recentBases?: string[];
   /** v2.4b: lean context (shorter tool results, fewer old turns): fewer tokens per step. */ lean: boolean;
 }
-const SETTINGS = "wren.agent";
+const SETTINGS = "jxcode.agent";
 const VAULT = "~agent";
 const defaults: AgentSettings = { provider: "openrouter", model: "", base: "", instructions: "", skills: [], maxTurns: 60, vision: "auto", effort: "auto", imageModel: "", lean: true };
 /* v2.3d: what we've learned about pictures: model lists (OpenRouter says per model) + models that refused one. */
-const SEES_KEY = "wren.agent.sees", BLIND_KEY = "wren.agent.blind";
+const SEES_KEY = "jxcode.agent.sees", BLIND_KEY = "jxcode.agent.blind";
 try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(SEES_KEY) ?? "{}") as Record<string, boolean>)) KNOWN_SEES.set(k, v); } catch { /* fresh */ }
-const CAPS_KEY = "wren.agent.caps", DROP_KEY = "wren.agent.drop";
+const CAPS_KEY = "jxcode.agent.caps", DROP_KEY = "jxcode.agent.drop";
 try { const c = JSON.parse(localStorage.getItem(CAPS_KEY) ?? "{}") as { r?: Record<string, boolean>; i?: Record<string, boolean> }; for (const [k, v] of Object.entries(c.r ?? {})) KNOWN_REASONING.set(k, v); for (const [k, v] of Object.entries(c.i ?? {})) KNOWN_IMAGE_OUT.set(k, v); } catch { /* fresh */ }
 const drops: Record<string, string[]> = (() => { try { return JSON.parse(localStorage.getItem(DROP_KEY) ?? "{}") as Record<string, string[]>; } catch { return {}; } })();
 function learn(provider: string, model: string, what: string[]) { const k = `${provider}:${model}`; drops[k] = [...new Set([...(drops[k] ?? []), ...what])]; localStorage.setItem(DROP_KEY, JSON.stringify(drops)); }
@@ -65,7 +65,7 @@ export function seesPictures(s: AgentSettings = useAgent.getState().settings): {
   if (s.vision === "on") return { on: true, auto: false };
   if (s.vision === "off") return { on: false, auto: false };
   if (blind.has(modelKey(provider.id, model))) return { on: false, auto: true, learned: true };
-  // v2.4f: on unless Wren knows this model can't see (its service's list says so, or it's a text-only family).
+  // v2.4f: on unless JXCode knows this model can't see (its service's list says so, or it's a text-only family).
   return { on: !modelBlind(provider, model), auto: true };
 }
 function markBlind(provider: string, model: string) { blind.add(modelKey(provider, model)); localStorage.setItem(BLIND_KEY, JSON.stringify([...blind].slice(-200))); }
@@ -78,7 +78,7 @@ function loadSettings(): AgentSettings {
   } catch { return { ...defaults }; }
 }
 /** v2.4f: the model list each service gave last time (so the pickers are full without loading again). */
-const LISTS_KEY = "wren.agent.lists";
+const LISTS_KEY = "jxcode.agent.lists";
 export function savedModelList(provider: string): string[] { try { return (JSON.parse(localStorage.getItem(LISTS_KEY) ?? "{}") as Record<string, string[]>)[provider] ?? []; } catch { return []; } }
 function saveModelList(provider: string, ids: string[]) { try { const all = JSON.parse(localStorage.getItem(LISTS_KEY) ?? "{}") as Record<string, string[]>; all[provider] = ids.slice(0, 1500); localStorage.setItem(LISTS_KEY, JSON.stringify(all)); } catch { /* full */ } }
 
@@ -193,9 +193,9 @@ export async function loadModels(providerId?: string): Promise<string[]> {
 
 /* ---------------------------------------------------------------- OpenRouter one-click sign-in */
 
-const OR_STATE = "wren.agent.or";
+const OR_STATE = "jxcode.agent.or";
 /**
- * Opens OpenRouter's sign-in. OpenRouter sends the code to Wren Connect (<connect>/agent/openrouter/<ticket>, a callback
+ * Opens OpenRouter's sign-in. OpenRouter sends the code to JXCode Connect (<connect>/agent/openrouter/<ticket>, a callback
  * with no query, which OpenRouter needs), and the studio picks it up there: by a message from the popup, or by asking
  * Connect (works in the desktop + Android apps too, where the sign-in opens in the system browser).
  */
@@ -206,7 +206,7 @@ export async function signInOpenRouter(): Promise<void> {
   const ticket = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, "0")).join("");
   const base = connectBase();
   const callback = `${base}/agent/openrouter/${ticket}`;
-  const w = window.open(openRouterAuthUrl(callback, challenge), "wren-openrouter", "width=520,height=720");
+  const w = window.open(openRouterAuthUrl(callback, challenge), "jxcode-openrouter", "width=520,height=720");
   if (!w && /^https?:$/.test(location.protocol)) throw new Error("Allow pop-ups for JXCode, then try again");
   await new Promise<void>((resolve, reject) => {
     let done = false, busy = false, closedAt = 0;
@@ -226,7 +226,7 @@ export async function signInOpenRouter(): Promise<void> {
     const t = setInterval(() => void poll(), 1500);
     const on = (e: MessageEvent) => {
       const d = e.data as { type?: string; ticket?: string; code?: string };
-      if (d?.type !== "wren-openrouter") return;
+      if (d?.type !== "jxcode-openrouter") return;
       if (d.ticket === ticket) void poll();
       // Older studios on the same address hand the code over directly.
       else if (e.origin === location.origin && d.code && !done) { stop(); void finishOpenRouter(d.code).then(resolve, reject); }
@@ -245,10 +245,10 @@ async function finishOpenRouter(code: string) {
 /** Call once at startup: the OpenRouter popup hands its code to the studio that opened it (or finishes here). */
 export function handleAgentCallback(): boolean {
   const q = new URLSearchParams(location.search);
-  if (q.get("wren-agent") !== "openrouter") return false;
+  if (q.get("jxcode-agent") !== "openrouter") return false;
   const code = q.get("code") ?? "";
   if (window.opener && window.opener !== window) {
-    try { (window.opener as Window).postMessage({ type: "wren-openrouter", code }, location.origin); } catch { /* opener gone */ }
+    try { (window.opener as Window).postMessage({ type: "jxcode-openrouter", code }, location.origin); } catch { /* opener gone */ }
     window.close();
   } else void finishOpenRouter(code).finally(() => { const u = new URL(location.href); u.searchParams.delete("code"); history.replaceState(history.state, "", `${u.pathname}${u.search}${u.hash}`); });
   return true;
@@ -291,7 +291,7 @@ function agentHost(p: Project): ProjectHost {
 export function toolsFor(p: Project, cfg: ModelCfg): AgentTool[] {
   const def = withPluginTools(wrenServer(agentHost(p)));
   const session = new McpSession(def, () => {});
-  session.client = { name: "wren-agent", title: "JXCode Agent", version: "2.2" };
+  session.client = { name: "jxcode-agent", title: "JXCode Agent", version: "2.2" };
   const list: ToolDef[] = def.tools(session).filter((t) => !(t.name === "preview_screenshot" && !cfg.vision));
   return list.map((t) => ({
     name: t.name,

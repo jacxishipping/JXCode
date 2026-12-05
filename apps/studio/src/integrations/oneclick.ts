@@ -4,7 +4,7 @@ import { native, pkcePair } from "./oauth.ts";
 import { vaultGet, vaultSet } from "./vault.ts";
 
 /**
- * v1.0d one-click sign-in. Wren's own OAuth apps live on Wren Connect (client secrets never leave it). The user
+ * v1.0d one-click sign-in. Wren's own OAuth apps live on JXCode Connect (client secrets never leave it). The user
  * presses Connect, approves at Google / Slack / Notion…, and Connect keeps the tokens in its vault. The studio only
  * keeps an app key (wk_…) for the connection: Test + Preview run through Connect's /vault/call, exported apps get
  * fresh tokens from /vault/token with the same key (the export fills it into .env.local).
@@ -29,7 +29,7 @@ export async function post(url: string, body: unknown, headers: Record<string, s
     return { status: r.status, ok: r.status < 400, text: r.text, type: h["content-type"] ?? "", vault: h["x-wren-vault"] === "1" };
   }
   let res: Response;
-  try { res = await fetch(url, init); } catch { throw new Error(`Couldn't reach Wren Connect at ${hostOf(url)}. Check your connection.`); }
+  try { res = await fetch(url, init); } catch { throw new Error(`Couldn't reach JXCode Connect at ${hostOf(url)}. Check your connection.`); }
   return { status: res.status, ok: res.ok, text: await res.text(), type: res.headers.get("content-type") ?? "", vault: res.headers.get("x-wren-vault") === "1" };
 }
 const parse = (t: string): Record<string, unknown> => { try { const v = JSON.parse(t) as unknown; return v && typeof v === "object" ? (v as Record<string, unknown>) : {}; } catch { return {}; } };
@@ -153,7 +153,7 @@ export async function oneClickSignIn(o: { provider: string; scopes: string[]; la
 /** Run one request with the connection's vault token, through Connect (so browsers' CORS rules don't matter). */
 export async function vaultCall(url: string, key: string, req: { url: string; method: string; headers: Record<string, string>; body?: string }): Promise<{ status: number; ok: boolean; text: () => Promise<string>; vaultError?: string }> {
   const r = await post(`${url}/vault/call`, { key, url: req.url, method: req.method, headers: req.headers, ...(req.body !== undefined ? { body: req.body } : {}) });
-  const vaultError = r.vault ? String(parse(r.text).message ?? `Wren Connect said ${r.status}`) : undefined;
+  const vaultError = r.vault ? String(parse(r.text).message ?? `JXCode Connect said ${r.status}`) : undefined;
   return { status: r.status, ok: r.ok, text: async () => r.text, ...(vaultError ? { vaultError } : {}) };
 }
 

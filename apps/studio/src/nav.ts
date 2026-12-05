@@ -6,9 +6,9 @@ export { formatRoute, parseRoute, type Route };
 /**
  * v2.5f Every screen has its own address, so refresh, Back / Forward and shared links land where you were:
  *   /                                   Home
- *   /profile                            your Wren profile
+ *   /profile                            your JXCode profile
  *   /p/<project>[/<workspace>]?page=&sheet=&sel=&item=&preview=1
- * Web uses real paths (Wren Connect serves the studio for them); the desktop app and file:// use #/p/...
+ * Web uses real paths (JXCode Connect serves the studio for them); the desktop app and file:// use #/p/...
  * Workspaces keep their open item (a connection, a collection, a tab) in useNav.item, mirrored to ?item=.
  */
 
@@ -25,8 +25,8 @@ export function setNavItem(ws: Workspace, v: string | null) {
 }
 export const navItem = (ws: Workspace) => useNav.getState().item[ws] ?? null;
 
-const hashMode = () => typeof location === "undefined" || !/^https?:$/.test(location.protocol) || !!(globalThis as { wrenNative?: unknown }).wrenNative;
-/** Where the studio itself lives (/ on wren.osian.tech; a sub-folder when hosted under one). */
+const hashMode = () => typeof location === "undefined" || !/^https?:$/.test(location.protocol) || !!(globalThis as { jxcodeNative?: unknown }).jxcodeNative;
+/** Where the studio itself lives (/ on jxcode.osian.tech; a sub-folder when hosted under one). */
 let base = "/";
 export const studioBase = () => base;
 /** The studio's own address without any screen in it (OAuth callbacks, share links). */
@@ -59,7 +59,7 @@ export function currentRoute(): Route {
 }
 
 let applying = false;
-/** Take the studio to a route (boot, Back / Forward). Opens the project when it's on this device or in Wren Cloud. */
+/** Take the studio to a route (boot, Back / Forward). Opens the project when it's on this device or in JXCode Cloud. */
 export async function applyRoute(r: Route, opts: { openCloud?: (id: string) => Promise<boolean>; setView?: (v: "" | "profile") => void } = {}): Promise<boolean> {
   applying = true;
   try {
@@ -120,7 +120,7 @@ export function startNav(opts: { openCloud?: (id: string) => Promise<boolean>; v
       const href = hrefOf(r);
       const now = hashMode() ? `${location.pathname}${location.search}${location.hash}` : `${location.pathname}${location.search}`;
       if (href === now) return;
-      if (key(r) !== key(last)) history.pushState({ wren: 1 }, "", href); else history.replaceState({ wren: 1 }, "", href);
+      if (key(r) !== key(last)) history.pushState({ jxcode: 1 }, "", href); else history.replaceState({ jxcode: 1 }, "", href);
       last = r;
     });
   };

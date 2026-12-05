@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { LibraryItem } from "../../../../packages/core/src/index.ts";
 import { getBlob, putBlob } from "../db.ts";
-// Wren Cloud hands its helpers over (cloud.ts → here), so the studio store can use this without a module loop.
+// JXCode Cloud hands its helpers over (cloud.ts → here), so the studio store can use this without a module loop.
 type Api = (path: string, init?: { method?: string; body?: unknown; raw?: Blob }) => Promise<Response>;
 let cloud: { api: Api; signedIn: () => boolean } | null = null;
 export function useCloud(c: { api: Api; signedIn: () => boolean }) { cloud = c; }
@@ -9,7 +9,7 @@ export const cloudSignedIn = () => !!cloud?.signedIn();
 const cloudApi: Api = (path, init) => { if (!cloud) throw new Error("Sign in to JXCode first"); return cloud.api(path, init); };
 
 /**
- * v2.5f Shared component libraries in Wren Cloud: your personal library on every device you sign in on, and team
+ * v2.5f Shared component libraries in JXCode Cloud: your personal library on every device you sign in on, and team
  * libraries shared by email. This device keeps a copy of every item (works offline; inserts are instant) and pulls
  * only what changed. Signed out, the library is this device's alone, as before.
  */
@@ -143,4 +143,4 @@ export function startLibrarySync() {
   window.addEventListener("focus", () => { if (cloudSignedIn()) void syncLibraries(); else dropCloudItems(); });
 }
 // Test / debug handle, like window.__nbStudio.
-if (typeof window !== "undefined") (window as unknown as { __wrenLibs?: unknown }).__wrenLibs = { useLibs, setTarget, syncLibraries };
+if (typeof window !== "undefined") (window as unknown as { __jxcodeLibs?: unknown }).__jxcodeLibs = { useLibs, setTarget, syncLibraries };

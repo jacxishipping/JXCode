@@ -3,10 +3,10 @@ import { Copy, ExternalLink, Globe, Lock, RotateCcw, Rocket, Eye, Server, Trash2
 import { Button, Group, Row, Sheet, Switch, TextInput } from "../ui/kit.tsx";
 import { useStudio } from "../state.ts";
 import { buildExport } from "../export.ts";
-import { hostApi, signInToWren, useAccount } from "../account/cloud.ts";
+import { hostApi, signInToJxcode, useAccount } from "../account/cloud.ts";
 
 /**
- * v1.1a Publish: one click puts the project on Wren Hosting (your Connect server) at <address>.<domain>.
+ * v1.1a Publish: one click puts the project on JXCode Hosting (your Connect server) at <address>.<domain>.
  * Publish = live; Preview = its own private address to check first; every publish is kept, and any of them can go
  * live again (rollback). Sites can have a password.
  */
@@ -97,7 +97,7 @@ function PublishBody() {
   if (!user) return (
     <div className="publish" data-publish="signed-out">
       <div className="publish__hero"><span className="tile" style={{ background: "#2563EB" }}><Globe size={18} color="#fff" /></span><div><strong>Publish {project.name}</strong><span className="hint">Use your JXCode account and Connect server to publish.</span></div></div>
-      <Button wide onClick={() => void signInToWren()}>Sign in to JXCode</Button>
+      <Button wide onClick={() => void signInToJxcode()}>Sign in to JXCode</Button>
     </div>
   );
   if (error && !cfg) return <div className="publish"><p className="publish__err" data-publish-error>{error}</p></div>;
@@ -212,7 +212,7 @@ function DomainsGroup({ site, domain, onChange }: { site: HostSite; domain: stri
   );
 }
 
-/** v1.1b: server functions (form emails, checkout, MCP) run on Wren Hosting; their secrets + log live here. */
+/** v1.1b: server functions (form emails, checkout, MCP) run on JXCode Hosting; their secrets + log live here. */
 function ServerGroup({ site, functions }: { site: HostSite; functions: string[] }) {
   const [env, setEnv] = useState<HostEnv | null>(null);
   const [vals, setVals] = useState<Record<string, string>>({});

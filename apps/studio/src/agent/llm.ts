@@ -1,5 +1,5 @@
 /**
- * v2.2a Wren Agent, model side: bring your own model. One message format inside Wren, two wire formats outside
+ * v2.2a JXCode Agent, model side: bring your own model. One message format inside Wren, two wire formats outside
  * (OpenAI-style chat completions, which nearly every provider speaks, and Anthropic's Messages API), tool calls
  * and screenshots both ways. No studio imports here, so it runs (and is tested) anywhere.
  */

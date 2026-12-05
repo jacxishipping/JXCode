@@ -4,7 +4,7 @@ import { persistProject, useStudio } from "../state.ts";
 import { collabAuth, sharedInfo } from "./cloud.ts";
 
 /**
- * v1.3b live multiplayer client. While a cloud project is open, the tab joins its room on Wren Connect: everyone's
+ * v1.3b live multiplayer client. While a cloud project is open, the tab joins its room on JXCode Connect: everyone's
  * edits arrive as JSON patches (applied straight onto the open project, no undo step) and this tab's edits go out the
  * same way, batched every ~60 ms. Presence: who's here, which page, which layer they have selected.
  */
@@ -119,7 +119,7 @@ function leave() {
   set({ status: "off", peers: [], you: null, projectId: "" });
 }
 
-/** The project just reached Wren Cloud (first save): join its room now instead of waiting for the retry. */
+/** The project just reached JXCode Cloud (first save): join its room now instead of waiting for the retry. */
 export function collabNudge(id: string) {
   if (room?.id !== id || useCollab.getState().status === "live" || useCollab.getState().status === "connecting") return;
   const p = useStudio.getState().project;

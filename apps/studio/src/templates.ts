@@ -6,7 +6,7 @@ export interface Template { id: string; name: string; tagline: string; emoji: st
 
 /**
  * One flagship template instead of a gallery: a four-page studio site on the Matte theme (bone, graphite green,
- * terracotta, black-and-white photography) that shows off what Wren does well: split-word headlines, staggered
+ * terracotta, black-and-white photography) that shows off what JXCode does well: split-word headlines, staggered
  * scroll reveals, a scrubbed hero image, a pinned statement scene, counters, a client ticker, spring hovers,
  * magnetic buttons, a soft ring cursor and fade page transitions. Everything is plain stacks, grids, cards and text,
  * so every piece stays editable and every compiler can export it.
