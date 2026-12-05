@@ -20,11 +20,15 @@ No lock-in. Real code, yours to keep.
 - **AI Agent** — built-in agent with any model (OpenRouter, local, or custom)
 - **One-click integrations** — Google, Stripe, Supabase, Notion, 40+ providers
 - **Cloud sync** — projects follow you across devices
+- **Recovery and backups** — visible save failures, local recovery copies, and portable project backups
+- **Safer GitHub publishing** — review remote overwrite risks; auto-push pauses instead of replacing remote edits
 - **Publishing** — one-click deploy with hosting, custom domains, CDN
 - **Built-in database** — collections, formulas, workflows, APIs
 - **Analytics** — page views, events, A/B testing
 - **Import React** — paste React code and edit it visually
 - **Self-contained studio** — single HTML file, works offline
+
+See [Project safety](docs/PROJECT-SAFETY.md) for recovery, backup restoration, and Git conflict handling.
 
 ## Quick start
 

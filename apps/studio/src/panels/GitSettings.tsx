@@ -6,6 +6,7 @@ import { useStudio } from "../state.ts";
 import { buildExport } from "../export.ts";
 import { saveVersion } from "../versions.ts";
 import { connectGitHub, createRepo, disconnectGitHub, filesToPush, gitAuth, listRepos, pullProject, push, remoteState, type GitAuth, type RemoteState, type RepoInfo } from "../git/github.ts";
+import type { PushReview } from "../git/push-safety.ts";
 
 /** v1.1w: Settings → Git. Connect GitHub, pick or make a repo, push the export, pull the project back. */
 const slugOf = (p: Project) => p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "wren-site";
@@ -15,7 +16,7 @@ const setGit = (patch: Partial<GitSync> | null) => useStudio.getState().commit((
 
 let busyFlag = false;
 /** Push now (also used by auto-push + the command palette). Returns a sentence for a toast. */
-export async function pushNow(message?: string, onStep?: (s: string) => void): Promise<string> {
+export async function pushNow(message?: string, onStep?: (s: string) => void, options: { automatic?: boolean } = {}): Promise<string> {
   const st = useStudio.getState();
   const p = st.project!;
   const g = p.git;
@@ -27,7 +28,17 @@ export async function pushNow(message?: string, onStep?: (s: string) => void): P
   try {
     onStep?.("Building the export");
     const files = await filesToPush(p, buildExport);
-    const r = await push(a, g, files, message?.trim() || `Update from JXCode (${new Date().toISOString().slice(0, 16).replace("T", " ")})`, onStep);
+    const r = await push(a, g, files, message?.trim() || `Update from JXCode (${new Date().toISOString().slice(0, 16).replace("T", " ")})`, onStep, (review: PushReview) => {
+      if (options.automatic) return false;
+      const reason = review.baselineUnknown
+        ? "This branch has no previous JXCode sync point."
+        : review.comparisonUnavailable
+          ? "GitHub changes could not be fully compared."
+          : "GitHub has newer edits to these files.";
+      const paths = review.paths.slice(0, 8);
+      const extra = review.paths.length > paths.length ? `\n…and ${review.paths.length - paths.length} more` : "";
+      return window.confirm(`${reason}\n\nPotentially replaced files:\n${paths.map((path) => `• ${path}`).join("\n")}${extra}\n\nContinue push?`);
+    });
     if (!r.sha) return "Nothing changed since the last push";
     setGit({ lastSha: r.sha, lastAt: new Date().toISOString(), lastFiles: Object.keys(files).length });
     return `Pushed ${r.sent} changed file${r.sent === 1 ? "" : "s"}${r.removed ? `, removed ${r.removed}` : ""} to ${g.owner}/${g.repo}${r.overwrote.length ? ` (replaced ${r.overwrote.length} edited on GitHub)` : ""}`;
@@ -57,7 +68,7 @@ export function GitAutoPush() {
     if (!on || !project || !before || before.id !== project.id) return;
     // Real edits only: a change to the Git settings themselves (the last push, the switch) doesn't count.
     if (Object.keys({ ...before, ...project }).every((k) => k === "git" || (before as unknown as Record<string, unknown>)[k] === (project as unknown as Record<string, unknown>)[k])) return;
-    const t = setTimeout(() => { void pushNow("Auto-push from JXCode").then((m) => { if (!/^Nothing/.test(m)) useStudio.getState().flash(m); }).catch((e) => useStudio.getState().flash(`Auto-push: ${(e as Error).message}`)); }, (window as unknown as { __gitAutoMs?: number }).__gitAutoMs ?? 90_000);
+    const t = setTimeout(() => { void pushNow("Auto-push from JXCode", undefined, { automatic: true }).then((m) => { if (!/^Nothing/.test(m)) useStudio.getState().flash(m); }).catch((e) => useStudio.getState().flash(`Auto-push: ${(e as Error).message}`)); }, (window as unknown as { __gitAutoMs?: number }).__gitAutoMs ?? 90_000);
     return () => clearTimeout(t);
   }, [on, project]);
   return null;
@@ -138,6 +149,7 @@ export function GitSettings() {
       )}
 
       <Group title="Push">
+        {state?.comparisonUnavailable && <p className="warn pad"><TriangleAlert size={14} strokeWidth={2.6} /> GitHub changes could not be compared; pushes need your approval before replacing files.</p>}
         <Row label="Message" stack><TextInput ariaLabel="Commit message" value={msg} placeholder="Update from JXCode" onChange={setMsg} /></Row>
         <div className="pad git-actions">
           <Button kind="filled" icon={<Upload size={15} strokeWidth={2.6} />} disabled={!!busy} onClick={() => run("Pushing", async () => { const m = await pushNow(msg, setBusy); setMsg(""); flash(m); setState(null); })}>{busy && busy !== "Checking GitHub" ? busy : "Push now"}</Button>

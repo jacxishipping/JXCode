@@ -2,6 +2,7 @@ import { strFromU8, unzipSync } from "fflate";
 import type { GitSync, Project } from "../../../../packages/core/src/index.ts";
 import { connectBase, oneClickSignIn, post, vaultCall } from "../integrations/oneclick.ts";
 import { vaultGet, vaultSet } from "../integrations/vault.ts";
+import { pushReviewFor, type PushReview } from "./push-safety.ts";
 import { isSecretPath } from "./paths.ts";
 
 /**
@@ -117,42 +118,47 @@ export interface RemoteState {
   changed: string[];
   /** wren.project.json changed there: Pull brings it in. */
   projectChanged: boolean;
+  comparisonUnavailable: boolean;
 }
 
-export async function remoteState(a: GitAuth, g: GitSync): Promise<RemoteState> {
-  const head = await headOf(a, g);
-  if (!head || !g.lastSha || head === g.lastSha) return { head, moved: !!head && !!g.lastSha && head !== g.lastSha, changed: [], projectChanged: false };
+export async function remoteState(a: GitAuth, g: GitSync, knownHead?: string | null): Promise<RemoteState> {
+  const head = knownHead === undefined ? await headOf(a, g) : knownHead;
+  if (!head || !g.lastSha || head === g.lastSha) return { head, moved: !!head && !!g.lastSha && head !== g.lastSha, changed: [], projectChanged: false, comparisonUnavailable: false };
   let changed: string[] = [];
+  let comparisonUnavailable = false;
   try {
-    const cmp = await gh<{ files?: { filename: string }[] }>(a, "GET", `/repos/${g.owner}/${g.repo}/compare/${g.lastSha}...${head}`);
+    const cmp = await gh<{ status: string; files?: { filename: string; previous_filename?: string }[] }>(a, "GET", `/repos/${g.owner}/${g.repo}/compare/${g.lastSha}...${head}`);
+    comparisonUnavailable = !["ahead", "identical"].includes(cmp.status) || !cmp.files || cmp.files.length >= 300;
     const pre = g.folder ? `${g.folder.replace(/^\/+|\/+$/g, "")}/` : "";
-    changed = (cmp.files ?? []).map((f) => f.filename).filter((f) => f.startsWith(pre)).map((f) => f.slice(pre.length));
-  } catch { changed = []; }
-  return { head, moved: true, changed: changed.filter((f) => f !== MANIFEST), projectChanged: changed.includes(PROJECT_FILE) };
+    changed = (cmp.files ?? []).flatMap((f) => f.previous_filename ? [f.filename, f.previous_filename] : [f.filename]).filter((f) => f.startsWith(pre)).map((f) => f.slice(pre.length));
+  } catch { changed = []; comparisonUnavailable = true; }
+  return { head, moved: true, changed: changed.filter((f) => f !== MANIFEST), projectChanged: changed.includes(PROJECT_FILE), comparisonUnavailable };
 }
 
 export interface PushResult { sha: string | null; sent: number; removed: number; unchanged: number; url?: string; overwrote: string[] }
 
 /** One commit with every changed file on top of the branch. */
-export async function push(a: GitAuth, g: GitSync, files: Record<string, Uint8Array>, message: string, onStep: (s: string) => void = () => undefined): Promise<PushResult> {
+export async function push(a: GitAuth, g: GitSync, files: Record<string, Uint8Array>, message: string, onStep: (s: string) => void = () => undefined, confirmOverwrite: (review: PushReview) => boolean | Promise<boolean> = () => false): Promise<PushResult> {
   const repo = `/repos/${g.owner}/${g.repo}`;
   onStep("Looking at the branch");
   let head = await headOf(a, g);
+  let newBranch = false;
   if (!head) {
     // Empty repo or a new branch: start it (from the default branch when there is one, else with a first file).
     const info = await getRepo(a, g.owner, g.repo);
     const base = info.default_branch && info.default_branch !== g.branch ? await headOf(a, { ...g, branch: info.default_branch }) : null;
-    if (base) { await gh(a, "POST", `${repo}/git/refs`, { ref: `refs/heads/${g.branch}`, sha: base }); head = base; }
+    if (base) { head = base; newBranch = true; }
     else {
       await gh(a, "PUT", `${repo}/contents/${encodeURIComponent(join(g.folder ?? "", ".wren/README.md")).replace(/%2F/g, "/")}`, { message: "Start the repository (Wren)", content: b64(enc.encode("Files in this repository are written by Wren.\n")), branch: g.branch });
       head = await headOf(a, g);
       if (!head) throw new GitError("GitHub didn't start the branch");
     }
   }
-  const state = g.lastSha && g.lastSha !== head ? await remoteState(a, g).catch(() => null) : null;
+  const state = g.lastSha && g.lastSha !== head ? await remoteState(a, g, head).catch(() => null) : null;
   const commit = await gh<Commit>(a, "GET", `${repo}/git/commits/${head}`);
   onStep("Comparing files");
   const tree = await gh<Tree>(a, "GET", `${repo}/git/trees/${commit.tree.sha}?recursive=1`);
+  if (tree.truncated) throw new GitError("GitHub could not return the complete repository tree. Push from a smaller repository or use a local Git client.", 409);
   const folder = (g.folder ?? "").replace(/^\/+|\/+$/g, "");
   const remote = new Map(tree.tree.filter((t) => t.type === "blob").map((t) => [t.path, t.sha]));
   // Files Wren wrote last time: the ones it no longer writes are removed; anything else in the repo stays.
@@ -164,25 +170,37 @@ export async function push(a: GitAuth, g: GitSync, files: Record<string, Uint8Ar
   const paths = Object.keys(files).sort();
   const all = { ...files, [MANIFEST]: enc.encode(JSON.stringify({ wren: 1, files: paths }, null, 1) + "\n") };
   const entries: Entry[] = [];
-  let unchanged = 0, binaries = 0;
+  let unchanged = 0;
+  const binaryUploads: { entry: Entry; bytes: Uint8Array }[] = [];
   for (const [path, bytes] of Object.entries(all)) {
     const full = join(folder, path);
     if (remote.get(full) === (await blobSha(bytes))) { unchanged++; continue; }
     const text = asText(bytes);
     if (text !== null && bytes.length < 900_000) { entries.push({ path: full, mode: "100644", type: "blob", content: text }); continue; }
     if (bytes.length > 6_000_000) throw new GitError(`${path} is over 6 MB: too big to push from here`);
-    onStep(`Uploading ${path}`);
-    const blob = await gh<{ sha: string }>(a, "POST", `${repo}/git/blobs`, { content: b64(bytes), encoding: "base64" });
-    entries.push({ path: full, mode: "100644", type: "blob", sha: blob.sha });
-    binaries++;
+    const entry: Entry = { path: full, mode: "100644", type: "blob" };
+    entries.push(entry);
+    binaryUploads.push({ entry, bytes });
   }
   const keep = new Set(paths);
   const gone = before.filter((p) => !keep.has(p) && remote.has(join(folder, p)));
   for (const p of gone) entries.push({ path: join(folder, p), mode: "100644", type: "blob", sha: null });
-  const sent = entries.filter((e) => e.sha !== null).length - (entries.some((e) => e.path === join(folder, MANIFEST)) ? 1 : 0);
-  const overwrote = (state?.changed ?? []).filter((p) => files[p] && entries.some((e) => e.path === join(folder, p)));
+
+  const folderPrefix = folder ? `${folder}/` : "";
+  const touchedPaths = entries.filter((entry) => entry.path !== join(folder, MANIFEST)).map((entry) => entry.path.slice(folderPrefix.length));
+  const existingPaths = touchedPaths.filter((path) => remote.has(join(folder, path)));
+  const review = pushReviewFor({ head, lastSha: g.lastSha, remoteChangedPaths: state?.comparisonUnavailable ? undefined : state?.changed, existingPaths, touchedPaths });
+  const overwrote = review?.paths ?? [];
   if (!entries.length || (entries.length === 1 && entries[0]!.path === join(folder, MANIFEST) && !gone.length)) return { sha: null, sent: 0, removed: 0, unchanged, overwrote: [] };
-  onStep(`Committing ${sent} file${sent === 1 ? "" : "s"}${binaries ? ` (${binaries} uploaded)` : ""}`);
+  if (review && !await confirmOverwrite(review)) {
+    throw new GitError(`Push stopped to protect remote edits: ${review.paths.slice(0, 8).join(", ")}. Review the branch and try again.`, 409);
+  }
+  for (const upload of binaryUploads) {
+    onStep(`Uploading ${upload.entry.path.slice(folderPrefix.length)}`);
+    upload.entry.sha = (await gh<{ sha: string }>(a, "POST", `${repo}/git/blobs`, { content: b64(upload.bytes), encoding: "base64" })).sha;
+  }
+  const sent = entries.filter((entry) => entry.sha !== null).length - (entries.some((entry) => entry.path === join(folder, MANIFEST)) ? 1 : 0);
+  onStep(`Committing ${sent} file${sent === 1 ? "" : "s"}${binaryUploads.length ? ` (${binaryUploads.length} uploaded)` : ""}`);
   // Big pushes go in chunks of trees, each on top of the last (smaller chunks if the Connect server takes less).
   let base = commit.tree.sha;
   let limit = 3_500_000;
@@ -198,7 +216,8 @@ export async function push(a: GitAuth, g: GitSync, files: Record<string, Uint8Ar
     }
   }
   const made = await gh<Commit>(a, "POST", `${repo}/git/commits`, { message, tree: base, parents: [head] });
-  await gh(a, "PATCH", `${repo}/git/refs/heads/${encodeURIComponent(g.branch)}`, { sha: made.sha, force: false });
+  if (newBranch) await gh(a, "POST", `${repo}/git/refs`, { ref: `refs/heads/${g.branch}`, sha: made.sha });
+  else await gh(a, "PATCH", `${repo}/git/refs/heads/${encodeURIComponent(g.branch)}`, { sha: made.sha, force: false });
   return { sha: made.sha, sent, removed: gone.length, unchanged, url: made.html_url ?? `https://github.com/${g.owner}/${g.repo}/commit/${made.sha}`, overwrote };
 }
 
