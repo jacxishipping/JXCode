@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { useId, type ReactNode, useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { Dialog as UiDialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from "@ui-sdk/react/dialog";
 
 export function Segmented<T extends string>({ value, options, onChange, size = "md", id, className }: {
   value: T; options: { value: T; label: ReactNode; title?: string }[]; onChange: (v: T) => void; size?: "sm" | "md"; id?: string; className?: string;
@@ -152,11 +153,11 @@ export function Sheet({ open, onClose, title, children, tall, actions, wide }: {
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   return (
     <UiDialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
-      <DialogBackdrop />
+      <DialogBackdrop className="sheet-dim" />
       <DialogContent className="modal">
         <div className="modal__bar">
-          <DialogTitle asChild><h2>{title}</h2></DialogTitle>
-          <DialogClose aria-label="Close"><X size={16} strokeWidth={2.6} /></DialogClose>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogClose className="sheet__close" aria-label="Close"><X size={16} strokeWidth={2.6} /></DialogClose>
         </div>
         <div className="modal__body">{children}</div>
       </DialogContent>
