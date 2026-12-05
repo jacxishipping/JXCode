@@ -1,7 +1,6 @@
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { useId, type ReactNode, useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { createPortal } from "react-dom";
 
 export function Segmented<T extends string>({ value, options, onChange, size = "md", id, className }: {
   value: T; options: { value: T; label: ReactNode; title?: string }[]; onChange: (v: T) => void; size?: "sm" | "md"; id?: string; className?: string;
@@ -151,22 +150,18 @@ export function Sheet({ open, onClose, title, children, tall, actions, wide }: {
 }
 
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
-  useSheetEscape(open, onClose);
-  // Portaled to <body>: a modal opened from a sidebar (transformed / blurred) would otherwise be trapped inside it.
-  const tree = (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div className="sheet-dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
-          <motion.div className="modal" role="dialog" aria-label={title} initial={{ opacity: 0, x: "-50%", y: "-49%" }} animate={{ opacity: 1, x: "-50%", y: "-50%" }} exit={{ opacity: 0, x: "-50%", y: "-49%" }} transition={{ type: "tween", duration: 0.16, ease: [0.2, 0, 0, 1] }}>
-            <div className="modal__bar"><h2>{title}</h2><button type="button" className="sheet__close" aria-label="Close" onClick={onClose}><X size={16} strokeWidth={2.6} /></button></div>
-            <div className="modal__body">{children}</div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+  return (
+    <UiDialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+      <DialogBackdrop />
+      <DialogContent className="modal">
+        <div className="modal__bar">
+          <DialogTitle asChild><h2>{title}</h2></DialogTitle>
+          <DialogClose aria-label="Close"><X size={16} strokeWidth={2.6} /></DialogClose>
+        </div>
+        <div className="modal__body">{children}</div>
+      </DialogContent>
+    </UiDialog>
   );
-  return typeof document === "undefined" ? tree : createPortal(tree, document.body);
 }
 
 export function Slider({ value, min, max, step = 1, onChange, format, ariaLabel }: { value: number; min: number; max: number; step?: number; onChange: (v: number) => void; format?: (v: number) => string; ariaLabel: string }) {
