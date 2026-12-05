@@ -1,4 +1,6 @@
-/* ===== Wren: iOS-inspired design system ===== */
+@layer ui-sdk;
+@import "@ui-sdk/core/layer.css";
+/* ===== JXCode: iOS-inspired design system ===== */
 :root {
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
@@ -6,9 +8,10 @@
   --bg: #F2F2F7; --bg-2: #FFFFFF; --bg-3: #F2F2F7; --fill: rgba(120,120,128,.12); --fill-2: rgba(120,120,128,.08); --fill-strong: rgba(120,120,128,.2);
   --label: #000000; --label-2: rgba(60,60,67,.78); --label-3: rgba(60,60,67,.3); --sep: rgba(60,60,67,.14); --sep-opaque: #E5E5EA;
   --glass: rgba(249,249,251,.78); --glass-border: rgba(0,0,0,.06); --canvas: #E9E9EE; --dot: rgba(60,60,67,.12);
-  --shadow-1: 0 1px 2px rgba(0,0,0,.05), 0 1px 1px rgba(0,0,0,.03); --shadow-2: 0 8px 30px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.04); --shadow-3: 0 24px 70px rgba(0,0,0,.18), 0 8px 24px rgba(0,0,0,.08);
+  --shadow-1: 0 1px 2px var(--shadow-1-color), 0 1px 1px var(--shadow-1-color); --shadow-2: 0 8px 30px var(--shadow-2-color), 0 2px 8px var(--shadow-2-color); --shadow-3: 0 24px 70px var(--shadow-3-color), 0 8px 24px var(--shadow-3-color);
   --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 22px;
   --spring: cubic-bezier(.32,.72,0,1);
+    --shadow-1-color: rgba(0,0,0,.05); --shadow-2-color: rgba(0,0,0,.08); --shadow-3-color: rgba(0,0,0,.18);
   color-scheme: light;
 }
 [data-theme="dark"] {
@@ -16,7 +19,8 @@
   --bg: #000000; --bg-2: #1C1C1E; --bg-3: #2C2C2E; --fill: rgba(118,118,128,.24); --fill-2: rgba(118,118,128,.16); --fill-strong: rgba(118,118,128,.36);
   --label: #FFFFFF; --label-2: rgba(235,235,245,.6); --label-3: rgba(235,235,245,.3); --sep: rgba(84,84,88,.55); --sep-opaque: #38383A;
   --glass: rgba(28,28,30,.76); --glass-border: rgba(255,255,255,.06); --canvas: #0E0E10; --dot: rgba(235,235,245,.08);
-  --shadow-2: 0 8px 30px rgba(0,0,0,.5); --shadow-3: 0 24px 70px rgba(0,0,0,.6);
+  --shadow-2: 0 8px 30px var(--shadow-2-color); --shadow-3: 0 24px 70px var(--shadow-3-color);
+    --shadow-1-color: rgba(0,0,0,.12); --shadow-2-color: rgba(0,0,0,.50); --shadow-3-color: rgba(0,0,0,.60);
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -108,7 +112,7 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .block-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08); }
 
 /* Sheets + modal */
-.sheet-dim { position: fixed; inset: 0; background: rgba(0,0,0,.28); z-index: 80; }
+.sheet-dim { position: fixed; inset: 0; background: color-mix(in srgb, var(--label) 28%, transparent); z-index: 80; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: var(--bg); border-radius: 14px 14px 0 0; max-height: 72vh; display: flex; flex-direction: column; box-shadow: var(--shadow-3); padding-bottom: env(safe-area-inset-bottom); }
 .sheet--tall { max-height: 92vh; height: 92vh; }
 /* Centered with auto margins: the slide-in animation owns `transform`, so it can't center the sheet. */
@@ -949,8 +953,8 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .shelf__text span { font-size: 11.5px; color: var(--label-2); }
 .shelf__x { border: 0; background: none; color: var(--label-3); width: 26px; height: 26px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .shelf__x:hover { color: var(--red-ink); background: color-mix(in srgb, var(--red) 10%, transparent); }
-.wren-mark { display: block; flex-shrink: 0; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.18)); }
-.wren-mark--bare { filter: none; }
+.jxcode-mark { display: block; flex-shrink: 0; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.18)); }
+.jxcode-mark--bare { filter: none; }
 
 /* ===== v0.8b: CMS field settings, status, new cells ===== */
 .field-row { flex-wrap: wrap; }
@@ -1312,7 +1316,7 @@ td.status, th.status { width: 1%; white-space: nowrap; }
 .oneclick-pick { display: flex; flex-direction: column; gap: 8px; padding: 4px 0 2px 42px; }
 .oneclick-pick__list { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* v1.0g Wren account + cloud */
+/* v1.0g JXCode account + cloud */
 .acct { position: relative; display: inline-flex; align-items: center; gap: 8px; }
 .acct__chip { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 0; padding: 0; overflow: visible; background: var(--accent, #E4714A); cursor: pointer; }
 .acct__chip img, .acct__initial { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; object-fit: cover; }
@@ -1365,7 +1369,7 @@ td.status, th.status { width: 1%; white-space: nowrap; }
 .pf-card p { margin: 0; } .pf-card .section-title { margin: 0; display: flex; align-items: center; gap: 6px; }
 .pf-row { display: flex; gap: 10px; flex-wrap: wrap; }
 
-.spin { animation: wren-spin 1s linear infinite; } @keyframes wren-spin { to { transform: rotate(360deg); } }
+.spin { animation: jxcode-spin 1s linear infinite; } @keyframes jxcode-spin { to { transform: rotate(360deg); } }
 
 /* v1.0j live data */
 .live-data__services { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; padding: 12px; }
@@ -1825,7 +1829,7 @@ html.is-live-player, html.is-live-player body { margin: 0; height: 100%; overflo
 .merge__side.is-on { box-shadow: 0 0 0 2px var(--tint); background: color-mix(in srgb, var(--tint) 8%, transparent); }
 @media (max-width: 480px) { .merge__sides { grid-template-columns: 1fr; } }
 
-/* v2.0d Wren AI */
+/* v2.0d JXCode AI */
 .pill--ai { display: inline-flex; align-items: center; gap: 3px; background: color-mix(in srgb, #BF5AF2 16%, transparent); color: #9E3BD6; font-style: normal; font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 6px; }
 .ai-paste { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
 .ai-turn { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -1873,7 +1877,7 @@ html.is-live-player, html.is-live-player body { margin: 0; height: 100%; overflo
 .ws-icons .seg__opt:not(.is-on) .mode-t { display: none; }
 .mo-tpls__title { margin: 10px 2px 4px; font-size: 12px; font-weight: 700; color: var(--label-2, #8a8a8e); }
 
-/* ---------- v2.2a Wren Agent ---------- */
+/* ---------- v2.2a JXCode Agent ---------- */
 .agent { position: fixed; right: 10px; top: 66px; bottom: 10px; width: min(400px, calc(100vw - 20px)); z-index: 85; border-radius: 18px; box-shadow: var(--shadow-3); border: .5px solid var(--glass-border); display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
 @media (max-width: 759px) { .agent { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: min(78vh, 680px); border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); } }
 .agent__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 8px 14px; border-bottom: .5px solid var(--sep); }
@@ -1981,7 +1985,7 @@ html.is-live-player, html.is-live-player body { margin: 0; height: 100%; overflo
 .cms-api { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .cms-api__url { flex: 1 1 220px; min-width: 0; font-size: 12.5px; color: var(--label-2); overflow-wrap: anywhere; }
 
-/* v2.4b Wren Agent: resizable, saved chats, formatted replies, pictures, approvals, token counts */
+/* v2.4b JXCode Agent: resizable, saved chats, formatted replies, pictures, approvals, token counts */
 .agent__grip { position: absolute; left: -3px; top: 0; bottom: 0; width: 8px; cursor: ew-resize; z-index: 3; touch-action: none; }
 .agent__grip::after { content: ""; position: absolute; left: 2px; top: 50%; width: 4px; height: 44px; margin-top: -22px; border-radius: 4px; background: var(--label-2); opacity: 0; transition: opacity .15s; }
 .agent__grip:hover::after, .agent__grip:focus-visible::after { opacity: .45; }
@@ -2055,7 +2059,7 @@ body.is-resizing, body.is-resizing * { cursor: ew-resize !important; user-select
 .editor--compact .tl__track, .editor--compact .tl__rail { margin-right: 10px; }
 .editor--compact .tl__ruler { font-size: 10px; margin-right: 10px; }
 .editor--compact .tl__ruler > span:nth-child(even) { visibility: hidden; }
-/* Wren Agent settings: the Start chatting bar is a solid bar, not a cover over the last button */
+/* JXCode Agent settings: the Start chatting bar is a solid bar, not a cover over the last button */
 .agent__done { background: var(--bg-2, var(--bg, #fff)); box-shadow: 0 -10px 16px -10px rgba(0,0,0,.18); padding-top: 10px; z-index: 2; }
 .agent__settings { padding-bottom: 20px; }
 .editor--compact .tl__ruler > span:last-child { visibility: visible; }
@@ -2064,7 +2068,7 @@ body.is-resizing, body.is-resizing * { cursor: ew-resize !important; user-select
 @media (max-width: 340px) { .editor--compact .tb-redo { display: none; } .editor--compact .topbar__right { gap: 0; } .editor--compact .topbar__right .icon-btn { width: 34px; min-width: 34px; } }
 @media (min-width: 341px) { .more-redo { display: none !important; } }
 
-/* v2.4g Wren Database in Data */
+/* v2.4g JXCode Database in Data */
 .wdb__roles { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
 .wdb__setup, .wdb__status { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .wdb__state { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; color: var(--label-2); }

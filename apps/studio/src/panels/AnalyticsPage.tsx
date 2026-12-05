@@ -8,14 +8,14 @@ import {
 } from "../../../../packages/core/src/index.ts";
 import { Button, Group, Row, Segmented, Select, Switch, TextInput } from "../ui/kit.tsx";
 import { useStudio } from "../state.ts";
-import { analyticsApi, cloudBase, signInToWren, useAccount } from "../account/cloud.ts";
+import { analyticsApi, cloudBase, signInToJxcode, useAccount } from "../account/cloud.ts";
 import { previewEventListeners, previewEvents } from "../runtime/Renderer.tsx";
 import { OneClickRow } from "./OneClickRow.tsx";
 import { connectBase, vaultCall } from "../integrations/oneclick.ts";
 import { vaultGet } from "../integrations/vault.ts";
 
 /**
- * Analytics workspace (v1.0l): Wren Analytics numbers for the published app, A/B tests (variants, goal, start,
+ * Analytics workspace (v1.0l): JXCode Analytics numbers for the published app, A/B tests (variants, goal, start,
  * results with the chance each variant beats the original, pick a winner) and where events also go (GA4, Plausible).
  */
 
@@ -102,7 +102,7 @@ function AnalyticsList({ project, sel, setSel }: { project: Project; sel: Sel | 
 
 // ---------------------------------------------------------------- Overview
 
-/** Turns Wren Analytics on: makes this project's site on the Wren server (owner = your Wren account). */
+/** Turns JXCode Analytics on: makes this project's site on the Wren server (owner = your Wren account). */
 async function enableWren(project: Project) {
   const { site } = await analyticsApi<{ site: string }>("/sites", { method: "POST", body: { project: project.id, name: project.name } });
   useStudio.getState().commit((p) => setAnalytics(p, { wren: true, siteId: site, endpoint: cloudBase() }));
@@ -119,7 +119,7 @@ function WrenSwitch({ project }: { project: Project }) {
       <p className="hint">First-party analytics on your JXCode server: page views, events, sources, and A/B test results. Visitors stay anonymous and no analytics cookies are set.</p>
       {user
         ? <Button kind="filled" size="sm" disabled={busy} onClick={() => { setBusy(true); setErr(""); enableWren(project).catch((e) => setErr((e as Error).message)).finally(() => setBusy(false)); }}>{busy ? "Enabling…" : "Enable JXCode Analytics"}</Button>
-        : <Button kind="filled" size="sm" onClick={() => void signInToWren().catch((e) => setErr((e as Error).message))}>Sign in to enable analytics</Button>}
+        : <Button kind="filled" size="sm" onClick={() => void signInToJxcode().catch((e) => setErr((e as Error).message))}>Sign in to enable analytics</Button>}
       {err && <p className="int-err" role="alert"><CircleAlert size={14} /> {err}</p>}
     </div>
   );

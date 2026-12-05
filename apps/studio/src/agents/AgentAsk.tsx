@@ -4,7 +4,7 @@ import { useStudio } from "../state.ts";
 import { answerAsk, useAgents } from "./agents.ts";
 
 /**
- * v2.5c an agent is signing in to this project (OAuth): an iOS-style alert, wherever you are in Wren. One tap allows
+ * v2.5c an agent is signing in to this project (OAuth): an iOS-style alert, wherever you are in JXCode. One tap allows
  * it (the agent's browser page then finishes by itself); Don't Allow sends it away.
  */
 export function AgentAsk() {

@@ -3,10 +3,10 @@ import { Camera, ChevronLeft, Cloud, LogOut, Trash2 } from "lucide-react";
 import { Button } from "../ui/kit.tsx";
 import { JXCodeMark } from "../ui/brand.tsx";
 import { useStudio } from "../state.ts";
-import { avatarOf, deleteWrenAccount, photoToText, refreshMe, saveProfile, signOutOfWren, useAccount, usernameFree, type CloudUser, type ProfileInput } from "./cloud.ts";
+import { avatarOf, deleteJxcodeAccount, photoToText, refreshMe, saveProfile, signOutOfJxcode, useAccount, usernameFree, type CloudUser, type ProfileInput } from "./cloud.ts";
 
 /**
- * v1.0i Wren profiles. First sign-in: a welcome survey that can't be skipped (name, username, what describes you,
+ * v1.0i JXCode profiles. First sign-in: a welcome survey that can't be skipped (name, username, what describes you,
  * what you want to build, experience; photo, country + bio optional). After that, a profile page with the same
  * fields to edit, storage numbers and the account controls. Photos are stored as text (a small JPEG data URL).
  */
@@ -149,7 +149,7 @@ export function Onboarding() {
         <ProfileFields user={user} v={v} set={set} step={step} />
         {err && <p className="int-err" role="alert">{err}</p>}
         <div className="onboard__nav">
-          {step > 1 ? <Button kind="gray" onClick={() => setStep((step - 1) as 1 | 2)}>Back</Button> : <button type="button" className="acct__link" onClick={() => void signOutOfWren()}>Sign out</button>}
+          {step > 1 ? <Button kind="gray" onClick={() => setStep((step - 1) as 1 | 2)}>Back</Button> : <button type="button" className="acct__link" onClick={() => void signOutOfJxcode()}>Sign out</button>}
           {step < 3
             ? <Button kind="filled" disabled={!stepOk(v, step)} onClick={() => setStep((step + 1) as 2 | 3)}>Continue</Button>
             : <Button kind="filled" disabled={busy} onClick={() => void finish()}>{busy ? "Saving…" : "Start building"}</Button>}
@@ -219,14 +219,14 @@ export function ProfilePage() {
         <section className="pf-card">
           <h2 className="section-title">Account</h2>
           <div className="pf-row">
-            <Button kind="gray" size="sm" icon={<LogOut size={13} />} onClick={() => void signOutOfWren()}>Sign out</Button>
-            <Button kind="gray" size="sm" onClick={() => void signOutOfWren(true)}>Sign out on every device</Button>
+            <Button kind="gray" size="sm" icon={<LogOut size={13} />} onClick={() => void signOutOfJxcode()}>Sign out</Button>
+            <Button kind="gray" size="sm" onClick={() => void signOutOfJxcode(true)}>Sign out on every device</Button>
           </div>
           <details className="acct__danger">
             <summary>Delete my JXCode account</summary>
             <p className="hint">Permanently deletes your profile, projects on this device and in JXCode Cloud, branches, versions, files, published sites, databases, analytics, connected services, notifications, plugins, and agent chats.</p>
             <input className="input" aria-label="Type your email to confirm" placeholder={user.email} value={del} onChange={(e) => setDel(e.target.value)} />
-            <Button kind="danger" size="sm" icon={<Trash2 size={13} />} disabled={del !== user.email} onClick={() => void deleteWrenAccount(del).then(() => { useAccount.setState({ view: "" }); useStudio.getState().flash("Your JXCode account is deleted"); }, (e: Error) => useStudio.getState().flash(e.message))}>Delete account</Button>
+            <Button kind="danger" size="sm" icon={<Trash2 size={13} />} disabled={del !== user.email} onClick={() => void deleteJxcodeAccount(del).then(() => { useAccount.setState({ view: "" }); useStudio.getState().flash("Your JXCode account is deleted"); }, (e: Error) => useStudio.getState().flash(e.message))}>Delete account</Button>
           </details>
         </section>
       </main>

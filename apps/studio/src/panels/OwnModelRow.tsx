@@ -4,7 +4,7 @@ import { checkAi } from "../ai/wren-ai.ts";
 import { OLLAMA, checkOwn, setOwn, useOwn } from "../ai/own-model.ts";
 import { adoptAgentModel, agentModel } from "../ai/agent-model.ts";
 
-/** v2.5e: run Wren AI on your own model (Ollama's wren-import by default), remembered on this device. */
+/** v2.5e: run JXCode AI on your own model (Ollama's wren-import by default), remembered on this device. */
 export function OwnModelRow() {
   const o = useOwn();
   const flip = (on: boolean) => { setOwn({ on }); void checkAi(true); if (on) void checkOwn(); };

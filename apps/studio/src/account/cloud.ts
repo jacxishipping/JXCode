@@ -7,8 +7,8 @@ import { collabActive, collabNudge } from "./collab.ts";
 import { startLibrarySync, syncLibraries, useCloud } from "./libraries.ts";
 
 /**
- * Wren accounts + Wren Cloud (v1.0g). Sign in to Wren with Google (Wren's own Google project, through Wren Connect);
- * projects and uploaded files then live in Wren's own database as well as on this device, so they follow you to
+ * JXCode accounts + JXCode Cloud (v1.0g). Sign in to JXCode with Google (JXCode's own Google project, through JXCode Connect);
+ * projects and uploaded files then live in JXCode's own database as well as on this device, so they follow you to
  * every computer and phone. Local-first: the studio keeps working offline and catches up later.
  *
  * - Every local save is uploaded a moment later (one at a time per project).
@@ -69,7 +69,7 @@ async function api(path: string, init: { method?: string; body?: unknown; raw?: 
   return r;
 }
 
-/** v2.8a: the sign-in sheet (email + password, invites; Google for admins). signInToWren() opens it and resolves when it closes. */
+/** v2.8a: the sign-in sheet (email + password, invites; Google for admins). signInToJxcode() opens it and resolves when it closes. */
 export const useSignIn = create<{ open: boolean; mode: "signin" | "signup"; invite: string }>(() => ({ open: false, mode: "signin", invite: inviteFromUrl() }));
 let signInDone: (() => void)[] = [];
 function inviteFromUrl(): string {
@@ -80,8 +80,8 @@ function inviteFromUrl(): string {
   } catch { return ""; }
 }
 export function closeSignIn(): void { useSignIn.setState({ open: false }); const d = signInDone; signInDone = []; for (const f of d) f(); }
-/** Opens Wren's sign-in sheet. Resolves once the person signed in or closed it. */
-export function signInToWren(mode?: "signin" | "signup"): Promise<void> {
+/** Opens JXCode's sign-in sheet. Resolves once the person signed in or closed it. */
+export function signInToJxcode(mode?: "signin" | "signup"): Promise<void> {
   if (saved()) return Promise.resolve();
   useSignIn.setState({ open: true, mode: mode ?? (useSignIn.getState().invite ? "signup" : "signin") });
   return new Promise((r) => signInDone.push(r));
@@ -98,7 +98,7 @@ async function finishSignIn(base: string, b: { session?: string; user?: CloudUse
   closeSignIn();
   await syncAll();
 }
-/** Sign in to Wren with Google or LINUX DO. Call straight from a click (the sign-in window opens first). */
+/** Sign in to JXCode with Google or LINUX DO. Call straight from a click (the sign-in window opens first). */
 export async function signInWithProvider(provider: "google" | "linuxdo", invite = ""): Promise<void> {
   patch({ status: "signing-in", error: "" });
   try {
@@ -146,7 +146,7 @@ function keepUser(u: CloudUser) {
   patch({ user: u });
 }
 
-/** Fresh profile + storage numbers from Wren's server. */
+/** Fresh profile + storage numbers from JXCode's server. */
 export async function refreshMe(): Promise<void> {
   if (!saved()) return;
   try {
@@ -183,7 +183,7 @@ export async function photoToText(file: Blob, size = 256): Promise<string> {
   throw new Error("That photo is too big");
 }
 
-export async function signOutOfWren(everywhere = false): Promise<void> {
+export async function signOutOfJxcode(everywhere = false): Promise<void> {
   try { await api("/signout", { method: "POST", body: { everywhere } }); } catch { /* already out */ }
   localStorage.removeItem(LS);
   localStorage.removeItem(REVS);
@@ -294,7 +294,7 @@ export async function syncAll(): Promise<void> {
   } catch (e) { if ((e as Error).message !== "Signed out") patch({ status: navigator.onLine === false ? "offline" : "error", error: (e as Error).message }); }
 }
 
-/** Open a project that so far only lives in Wren Cloud (saved on another device). */
+/** Open a project that so far only lives in JXCode Cloud (saved on another device). */
 export async function openFromCloud(id: string): Promise<void> {
   const r = await api(`/projects/${encodeURIComponent(id)}`);
   if (!r.ok) throw new Error("That project isn't in JXCode Cloud any more");
@@ -306,7 +306,7 @@ export async function openFromCloud(id: string): Promise<void> {
   useStudio.getState().open(t.data);
 }
 
-/** v2.5f an address points at a project that isn't on this device: your Wren Cloud copy, or one shared with you. */
+/** v2.5f an address points at a project that isn't on this device: your JXCode Cloud copy, or one shared with you. */
 export async function openByRoute(id: string): Promise<boolean> {
   if (!saved()) return false;
   try { await openFromCloud(id); return true; } catch { /* not yours: maybe shared */ }
@@ -330,7 +330,7 @@ export async function openShared(sp: SharedProject): Promise<void> {
   patch({ sharedOnly: useAccount.getState().sharedOnly.filter((x) => x.id !== sp.id) });
   useStudio.getState().open(t.data);
 }
-/** People on a project (own or shared). The owner's project must be in Wren Cloud first. */
+/** People on a project (own or shared). The owner's project must be in JXCode Cloud first. */
 export async function shareList(id: string): Promise<{ owner: { email: string; name: string; picture: string }; members: ShareMember[]; role: string }> {
   const r = await api(`${projPath(id)}/members`);
   const b = (await r.json().catch(() => ({}))) as { message?: string };
@@ -352,10 +352,10 @@ export async function shareRemove(id: string, email: string): Promise<ShareMembe
 }
 /** v1.3b: what the live-editing client needs to join a room. */
 export const collabAuth = (): { base: string; session: string; uid: string } | null => { const s = saved(); return s ? { base: s.base, session: s.session, uid: s.user.id } : null; };
-/** Upload now (the Share sheet needs the project in Wren Cloud before inviting). */
+/** Upload now (the Share sheet needs the project in JXCode Cloud before inviting). */
 export async function pushNow(id: string): Promise<void> { await push(id); }
 
-/** Remove from Wren Cloud too (Home → delete). */
+/** Remove from JXCode Cloud too (Home → delete). */
 async function removeRemote(id: string) {
   if (!saved()) return;
   // v2.5d an upload still on its way would bring the project back: cancel queued ones, let a running one land first.
@@ -366,10 +366,10 @@ async function removeRemote(id: string) {
   const r = revs(); delete r[id]; localStorage.setItem(REVS, JSON.stringify(r));
 }
 
-/** v2.5d deleting the account deletes everything: on Wren Connect (projects, profile, sites, databases, analytics,
+/** v2.5d deleting the account deletes everything: on JXCode Connect (projects, profile, sites, databases, analytics,
  * push, plugins, places in shared projects, connected services) and on this device (every project + branch, versions,
- * files, agent chats + keys, connection secrets). Then Wren starts fresh. */
-export async function deleteWrenAccount(confirmEmail: string): Promise<void> {
+ * files, agent chats + keys, connection secrets). Then JXCode starts fresh. */
+export async function deleteJxcodeAccount(confirmEmail: string): Promise<void> {
   const { deviceVaultKeys, wipeDevice } = await import("./wipe.ts");
   const vaultKeys = await deviceVaultKeys().catch(() => [] as string[]);
   const r = await api("/delete", { method: "POST", body: { confirm: confirmEmail, vaultKeys } });
@@ -380,7 +380,7 @@ export async function deleteWrenAccount(confirmEmail: string): Promise<void> {
   patch({ user: null, status: "signed-out", cloudOnly: [], view: "", usage: null });
   useStudio.setState({ projects: [], project: null });
   await wipeDevice();
-  try { sessionStorage.setItem("wren.deleted", "1"); } catch { /* private mode */ }
+  try { sessionStorage.setItem("jxcode.deleted", "1"); } catch { /* private mode */ }
   location.reload();
 }
 
@@ -391,10 +391,10 @@ if (typeof window !== "undefined") {
   onProjectDeleted.add((id) => void removeRemote(id));
   window.addEventListener("online", () => void syncAll());
   if (saved()) setTimeout(() => { void refreshMe(); void syncAll(); }, 1200);
-  try { if (sessionStorage.getItem("wren.deleted")) { sessionStorage.removeItem("wren.deleted"); setTimeout(() => useStudio.getState().flash("Your JXCode account and everything in it is deleted"), 600); } } catch { /* private mode */ }
+  try { if (sessionStorage.getItem("jxcode.deleted")) { sessionStorage.removeItem("jxcode.deleted"); setTimeout(() => useStudio.getState().flash("Your JXCode account and everything in it is deleted"), 600); } } catch { /* private mode */ }
 }
 
-/** Wren Analytics (v1.0l): owner-only calls on the Connect server the account lives on. */
+/** JXCode Analytics (v1.0l): owner-only calls on the Connect server the account lives on. */
 export async function analyticsApi<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const s = saved();
   if (!s) throw new Error("Sign in to JXCode first");
@@ -419,7 +419,7 @@ export async function pluginsApi<T>(path: string, init: { method?: string; body?
 }
 export const marketBase = () => (saved()?.base ?? connectBase() ?? "").replace(/\/+$/, "");
 
-/** v1.1a Wren Hosting on the account's Connect server. */
+/** v1.1a JXCode Hosting on the account's Connect server. */
 export async function hostApi<T>(path: string, init: { method?: string; body?: unknown; raw?: Uint8Array } = {}): Promise<T> {
   const s = saved();
   if (!s) throw new Error("Sign in to JXCode to publish");

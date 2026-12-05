@@ -1,10 +1,10 @@
 /**
- * v2.4d Wren Database from the studio: set it up, send the collections + rules, copy records in, see counts.
- * The owner's Wren session does the admin calls; the studio preview reads + writes as the owner too.
+ * v2.4d JXCode Database from the studio: set it up, send the collections + rules, copy records in, see counts.
+ * The owner's JXCode session does the admin calls; the studio preview reads + writes as the owner too.
  */
 import { dbConfigOf, dbSlugs, dbTarget, liveCollections, seedFor, setDatabase, type Project } from "../../../../packages/core/src/index.ts";
 import { dbCall, type DbOp, type DbTarget } from "../../../../packages/compiler-react/runtime/db.ts";
-import { collabAuth, signInToWren } from "./cloud.ts";
+import { collabAuth, signInToJxcode } from "./cloud.ts";
 
 async function owner<T>(base: string, path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const a = collabAuth();
@@ -20,7 +20,7 @@ export interface DbInfo { id: string; name: string; counts: Record<string, numbe
 
 /** Set up (or reconnect) this project's database, send its collections + rules, and copy the records in where it's empty. */
 export async function setupDatabase(p: Project, ensureSignIn = true): Promise<{ project: Project; info: DbInfo; copied: number }> {
-  if (!collabAuth() && ensureSignIn) await signInToWren();
+  if (!collabAuth() && ensureSignIn) await signInToJxcode();
   const a = collabAuth();
   if (!a) throw new Error("Sign in to JXCode to use JXCode Database");
   let q = p;

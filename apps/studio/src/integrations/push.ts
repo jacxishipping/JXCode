@@ -26,7 +26,7 @@ export async function ensurePushSecrets(project: Project, commit?: (fn: (p: Proj
   return { project: next, admin, vapid };
 }
 
-/** .env.local lines for the export (and Wren Hosting). Notes say what couldn't be filled in. */
+/** .env.local lines for the export (and JXCode Hosting). Notes say what couldn't be filled in. */
 export async function pushEnv(project: Project, notes: string[]): Promise<string[]> {
   if (!pushOn(project)) return [];
   const { admin, vapid } = await ensurePushSecrets(project);

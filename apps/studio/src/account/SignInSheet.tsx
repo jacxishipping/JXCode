@@ -4,8 +4,8 @@ import { Button, Modal } from "../ui/kit.tsx";
 import { accessConfig, changePassword, checkInvite, closeSignIn, emailStep, myInvites, signInWithGoogle, signInWithProvider, useSignIn, type AccessConfig, type MyInvites } from "./cloud.ts";
 
 /**
- * v2.8a: Wren's sign-in sheet. Email + password (qq.com / gmail.com), a 6-digit code by email to make the account
- * or reset the password, invite codes while Wren is invite-only. Google stays for admins (or everyone, if the admin
+ * v2.8a: JXCode's sign-in sheet. Email + password (qq.com / gmail.com), a 6-digit code by email to make the account
+ * or reset the password, invite codes while JXCode is invite-only. Google stays for admins (or everyone, if the admin
  * page says so).
  */
 type Step = "signin" | "signup" | "code" | "forgot" | "reset";
@@ -85,7 +85,7 @@ export function SignInSheet() {
           <>
             {step === "signup" && cfg?.inviteOnly && (
               <Field label="Invite code · 邀请码">
-                <span className="auth__invite"><Ticket size={15} strokeWidth={2.4} /><input aria-label="Invite code" value={invite} onChange={(e) => setInvite(e.target.value)} placeholder="WREN-XXXX-XXXX" autoComplete="off" spellCheck={false} />{inviteOk === true && <span className="auth__ok">✓</span>}</span>
+                <span className="auth__invite"><Ticket size={15} strokeWidth={2.4} /><input aria-label="Invite code" value={invite} onChange={(e) => setInvite(e.target.value)} placeholder="JXCD-XXXX-XXXX" autoComplete="off" spellCheck={false} />{inviteOk === true && <span className="auth__ok">✓</span>}</span>
                 {inviteMsg && <small className="auth__err">{inviteMsg}</small>}
               </Field>
             )}

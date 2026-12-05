@@ -4,7 +4,7 @@ import { askFor, SYSTEM } from "../../../../packages/ai/src/prompt.ts";
 import { parseNodes } from "../../../../packages/ai/src/wrenml.ts";
 
 /**
- * v2.5e "My model": Wren AI straight from the studio to a model you run yourself (Ollama with wren-import, LM Studio,
+ * v2.5e "My model": JXCode AI straight from the studio to a model you run yourself (Ollama with wren-import, LM Studio,
  * llama.cpp, vLLM, any OpenAI-compatible address). Same prompt as training, same one-retry rule as the server.
  */
 export interface OwnModel { on: boolean; base: string; model: string; key: string }

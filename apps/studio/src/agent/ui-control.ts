@@ -2,7 +2,7 @@ import type { UiControl } from "../../../../packages/mcp/src/power.ts";
 import { findNode } from "../../../../packages/core/src/index.ts";
 import { useStudio, type Sheet, type Workspace } from "../state.ts";
 
-/** v2.2b: the studio's view as a tool (Wren Agent + connected agents): workspace, page, selection, device, panels. */
+/** v2.2b: the studio's view as a tool (JXCode Agent + connected agents): workspace, page, selection, device, panels. */
 const WORKSPACES: Workspace[] = ["design", "data", "logic", "users", "store", "integrations", "agents", "analytics", "plugins"];
 const SHEETS = ["add", "layers", "inspect", "pages", "theme", "settings", "issues", "more", "assets", "page", "breakpoints", "translations", "motion", "html", "code", "import", "verify", "share", "comments", "branches", "aipaste"];
 const SETTINGS_TABS = ["general", "seo", "code", "versions", "languages", "git"];

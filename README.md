@@ -1,70 +1,84 @@
 # JXCode
 
-JXCode is a visual website and app builder based on Wren by Osian Enterprise.
-This edition was modified on 2026-12-04 with its own branding and a quieter
-workspace: solid panels, consistent controls, and real project previews.
+> **Build visually. Export real code.**  
+> JXCode edition, modified 2026-12-04  
+> Based on [Wren by Osian Enterprise](https://github.com/dhyanamgit/wren)
 
-Deployed instance: [Open JXCode](http://ec2-3-144-186-230.us-east-2.compute.amazonaws.com).
-See [the JXCode edition notes](docs/JXCODE.md) for compatibility and deployment details.
+A visual website and app builder that generates real, production-ready code.
+Drag, style, and connect — then export to React, Vue, Svelte, or native mobile.
+No lock-in. Real code, yours to keep.
 
-The original project information and attribution follow.
+---
 
-本项目积极参与并认可 [LINUX DO](https://linux.do) 社区。 · Proudly part of the [LINUX DO](https://linux.do) community.
+[Open JXCode](http://ec2-3-144-186-230.us-east-2.compute.amazonaws.com)
 
-**Wren by Osian Enterprise.** Fully open source under [AGPL-3.0 with attribution terms](NOTICE): use it, study it, change it, host it, but the credit stays with Osian Enterprise and changed versions must say so. What you build with Wren is 100% yours.
+## Features
 
-Try it: [wren.osian.tech](https://wren.osian.tech) (invite-only early access · 邀请制内测).
+- **Visual canvas** — drag-and-drop blocks, live preview in desktop/tablet/phone frames
+- **Export real code** — React + TypeScript + Vite, ready to ship
+- **Native mobile** — React Native, SwiftUI, Kotlin Compose exports
+- **AI Agent** — built-in agent with any model (OpenRouter, local, or custom)
+- **One-click integrations** — Google, Stripe, Supabase, Notion, 40+ providers
+- **Cloud sync** — projects follow you across devices
+- **Publishing** — one-click deploy with hosting, custom domains, CDN
+- **Built-in database** — collections, formulas, workflows, APIs
+- **Analytics** — page views, events, A/B testing
+- **Import React** — paste React code and edit it visually
+- **Self-contained studio** — single HTML file, works offline
 
-<img src="assets/brand/png/icon-256.png" width="96" alt="Wren icon" />
-
-Build anything. Ship everywhere.
-
-Build websites and apps without code. React by default, any language later, real native mobile via React Native, export real code anytime.
-
-## What's here
-
-- `packages/core` Project Tree schema, design tokens, 16-language table + mobile lock + conversion, Block Registry (27 types), validator, immutable ops + undo/redo.
-- `packages/compiler-react` Project Tree -> standalone React + TypeScript + Vite app.
-- `apps/studio` the visual builder (React). Builds into one self-contained `dist/index.html`.
-- `desktop` Electron shell -> Windows portable `.exe` + installer.
-- `mobile` Capacitor shell -> Android `.apk`.
-- `.github/workflows/build-apps.yml` builds everything in the cloud and publishes downloads to Releases.
-
-## Download · 下载
-
-| Platform | Get it |
-| --- | --- |
-| 🌐 Web | [wren.osian.tech](https://wren.osian.tech) (invite-only early access · 邀请制内测) |
-| 🪟 Windows | `.exe` (portable or installer) from [Releases](https://github.com/dhyanamgit/wren/releases/latest) |
-| 🤖 Android | `.apk` from [Releases](https://github.com/dhyanamgit/wren/releases/latest) |
-| 🧠 Wren AI model | [Hugging Face](https://huggingface.co/dhyanam/wren-coder-7b-w4a16), see [docs/WREN-AI.md](docs/WREN-AI.md) |
-
-## Build from source
-
-Node.js 22.18+:
+## Quick start
 
 ```bash
-npm install
-npm run build   # MCP server + studio (apps/studio/dist/index.html) + Wren Connect (apps/connect/dist/wren-connect.mjs)
-npm test
-npm start       # run your own Wren server (reads .env)
+git clone https://github.com/jacxishipping/JXCode.git
+cd JXCode
+npm ci
+npm run build
+npm start
 ```
 
-## Studio features
+Or open `apps/studio/dist/index.html` directly — no server needed for local use.
 
-Templates (Blank + Meridian Studio, a 4-page matte studio site with full motion), live canvas in desktop/tablet/phone frames, tap-to-add or drag-and-drop blocks, layers with drag reordering, auto-generated inspector (text, lists, images, actions, data bindings, layout + style tokens), theme presets + color/type/shape editor, pages, interactive preview (cart, links, forms work), undo/redo + shortcuts, validation issues, language switcher with mobile lock + Convert to React Native, one-click React code export (.zip), light/dark mode, autosave.
+## What is inside
 
+| Package | What it does |
+|---|---|
+| `packages/core` | Project schema, design tokens, block registry, validator, undo/redo |
+| `packages/compiler-react` | Project → React + TypeScript + Vite app |
+| `packages/compiler-rn` | Project → React Native app |
+| `packages/compiler-swiftui` | Project → SwiftUI app |
+| `packages/compiler-compose` | Project → Kotlin Compose app |
+| `packages/mcp` | MCP server for AI agents |
+| `packages/ai` | WrenML format, model training pipeline, scoring |
+| `apps/studio` | The visual builder — builds to a single HTML file |
+| `apps/connect` | Server: accounts, cloud sync, hosting, AI, integrations |
 
-## Self-hosting · 自建
+## Self-host
 
-- **Your own Wren server** (accounts, invites, cloud saves, publishing): [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md)
-- **Wren AI on your laptop** (Ollama, LM Studio, llama.cpp) or **on a GPU server** (vLLM, Vast.ai Serverless): [docs/WREN-AI.md](docs/WREN-AI.md)
+One Linux server, 1 GB RAM:
+
+```bash
+cp apps/connect/deploy/.env.example .env
+npm start
+```
+
+Full guide: [SELF-HOSTING.md](docs/SELF-HOSTING.md)
+
+## Download
+
+| Platform | Link |
+|---|---|
+| **Web** | [ec2-3-144-186-230.us-east-2.compute.amazonaws.com](http://ec2-3-144-186-230.us-east-2.compute.amazonaws.com) |
+| **Windows** | `.exe` from [Releases](https://github.com/jacxishipping/JXCode/releases/latest) |
+| **Android** | `.apk` from [Releases](https://github.com/jacxishipping/JXCode/releases/latest) |
+
+## Edition notes
+
+See [JXCODE.md](docs/JXCODE.md) for branding, compatibility, and deployment details.
 
 ## License
 
-AGPL-3.0-only with additional terms under section 7 (attribution, no misrepresentation, no trademark rights). See
-[LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright © 2026 Osian Enterprise.
+AGPL-3.0-only with additional terms (attribution, no misrepresentation).
+See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-## 友情链接
-
-[LINUX DO](https://linux.do)
+Built on [Wren by Osian Enterprise](https://github.com/dhyanamgit/wren).
+Copyright (c) 2026 Osian Enterprise.

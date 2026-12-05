@@ -356,3 +356,62 @@ kbd { font: 12px var(--mono); border: 1px solid var(--sep); border-bottom-width:
 .ctx__item { border-radius: 6px; padding: 7px 8px; font-size: 13px; min-height: 32px; }
 .ctx__item:hover { background: var(--fill); color: var(--label); }
 .ctx__item.danger:hover { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red-ink); }
+
+
+/* v2.8b JXCode clean minimal polish: smoother transitions, consistent glass */
+:root {
+  --spring-fast: cubic-bezier(0.2, 0, 0, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Softer button press */
+.btn-ui:active:not(:disabled), .icon-btn:active:not(:disabled) { 
+  transform: scale(0.97); 
+  transition: transform 60ms ease-out;
+}
+
+/* Clean scrollbar with less visual weight */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { 
+  background: var(--fill-strong); 
+  border-radius: 10px; 
+  border: 0;
+  min-height: 32px;
+}
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Minimal focus ring */
+:focus-visible { 
+  outline: 2px solid var(--tint); 
+  outline-offset: 2px; 
+  border-radius: 6px;
+}
+
+/* Clean card hover with subtle lift */
+.tpl:hover, .proj:hover { 
+  border-color: var(--label-3); 
+  box-shadow: 0 2px 12px rgba(0,0,0,.06); 
+}
+
+/* Smooth transitions for interactive elements */
+button, .btn-ui, .icon-btn, .seg__opt, .row--tap, .tpl, .proj, .switch, .input, select {
+  transition: all 0.15s var(--spring-fast);
+}
+
+/* Clean sheet/dialog appearance */
+.sheet { 
+  border-radius: 16px 16px 0 0; 
+  box-shadow: 0 -4px 30px rgba(0,0,0,.1);
+}
+
+/* Consistent panel scrolling with minimal chrome */
+.panel { 
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-strong) transparent;
+}
+
+/* Clean inline code appearance */
+code, .code, .mono { 
+  font-family: var(--mono); 
+  font-size: 0.92em;
+}

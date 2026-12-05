@@ -1,6 +1,6 @@
 /**
  * v1.0b Agents: this studio tab (or the desktop app) is an MCP server for the open project. Agents reach it through
- * your Wren Connect server (web + desktop) or, in the desktop app, straight on this computer (127.0.0.1).
+ * your JXCode Connect server (web + desktop) or, in the desktop app, straight on this computer (127.0.0.1).
  * Edits run first (errors go back to the agent), then land as one undo step with a toast + an activity entry.
  */
 import { sendPushNow } from "../integrations/push.ts";
@@ -254,7 +254,7 @@ export async function checkServer(url: string): Promise<{ ok: boolean; text: str
   try {
     const r = await fetch(`${url.trim().replace(/\/+$/, "")}/health`);
     const j = (await r.json()) as { name?: string; version?: string; oauth?: string[] };
-    if (j.name !== "wren-connect") return { ok: false, text: "That address answers, but it isn't a compatible JXCode Connect server." };
+    if (j.name !== "jxcode-connect") return { ok: false, text: "That address answers, but it isn't a compatible JXCode Connect server." };
     return { ok: true, text: `JXCode Connect ${j.version ?? ""} is reachable${j.oauth?.length ? ` · ${j.oauth.length} sign-in provider${j.oauth.length === 1 ? "" : "s"}` : ""}` };
   } catch { return { ok: false, text: "Couldn't reach that address. Check it's https and the server is running." }; }
 }
@@ -262,7 +262,7 @@ export async function checkServer(url: string): Promise<{ ok: boolean; text: str
 /** Ready-to-paste configs for the agents people use. */
 export function agentConfigs(o: { url: string; token: string; urlWithKey?: string; exe?: string; signIn?: boolean }) {
   const auth = `Bearer ${o.token}`;
-  // v2.5c through a Connect server agents can sign in instead (OAuth: Wren asks you to Allow, no key in the config).
+  // v2.5c through a Connect server agents can sign in instead (OAuth: JXCode asks you to Allow, no key in the config).
   if (o.signIn && !o.exe) return {
     claude: o.url,
     claudeDesktop: JSON.stringify({ mcpServers: { wren: { command: "npx", args: ["-y", "mcp-remote", o.url] } } }, null, 2),
@@ -318,6 +318,6 @@ export async function detectHostedServer() {
   try {
     const r = await fetch(`${location.origin}/health`);
     const j = (await r.json()) as { name?: string };
-    if (j.name === "wren-connect") setServer({ url: location.origin, relayKey: "" });
+    if (j.name === "jxcode-connect") setServer({ url: location.origin, relayKey: "" });
   } catch { /* not hosted by Connect */ }
 }
